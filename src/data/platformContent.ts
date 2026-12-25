@@ -576,7 +576,7 @@ export const GENERAL_FAQS: { category: string; q: string; a: string }[] = [
   {
     category: 'Free & Tipping',
     q: 'Is Human Handwriting AI really free to print and export?',
-    a: 'Yes. Every built-in SIL-licensed handwriting script, all 23 procedural paper rulings, margin guides, and high-DPI PDF/PNG exports are free with no paywalls or account wall. Happy users can optionally tip Plenty a coffee via UPI or Bitcoin.',
+    a: 'Yes. Every built-in SIL-licensed handwriting script, all 23 procedural paper rulings, margin guides, and high-DPI PDF/PNG exports are free with no paywalls or account wall. Happy users can optionally tip JIECH TECH .CO a coffee via UPI or Bitcoin.',
   },
   {
     category: 'Handwriting & Fonts',

@@ -196,7 +196,7 @@ export default function FloatingActions({
               type="button"
               onClick={onOpenBuyCoffee}
               className="cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl border border-[#E2C2A8] bg-[#F6EBE0] hover:bg-[#EDD9C5] text-[#8F3D15] text-xs font-semibold flex items-center gap-1.5 shadow-md transition-colors whitespace-nowrap shrink-0"
-              title="Tip Plenty with UPI or Bitcoin"
+              title="Tip JIECH TECH .CO with UPI or Bitcoin"
             >
               <Coffee className="w-3.5 h-3.5 text-[#9A4319]" />
               <span>Coffee</span>

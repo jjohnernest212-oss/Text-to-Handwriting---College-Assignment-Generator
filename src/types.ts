@@ -89,6 +89,8 @@ export interface PageSettings {
   inkBlots: boolean; // randomly generate small ink smudge artifacts
   inkBlotIntensity: number; // 1 to 5 (Subtle to Heavy)
   inkBlotSeed: number; // randomizer seed for blot placement
+  inkBleed?: boolean; // optional realistic capillary ink bleed / feathering along paper fibers
+  inkBleedIntensity?: number; // 1 (Subtle) to 3 (Heavy)
 }
 
 export interface AssignmentPreset {

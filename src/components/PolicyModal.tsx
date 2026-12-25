@@ -94,6 +94,7 @@ export default function PolicyModal({
     try {
       localStorage.removeItem('hh_ai_draft_v1');
       localStorage.removeItem('student_testimonials_data');
+      localStorage.removeItem('student_testimonials_data_v3');
       localStorage.removeItem('phonepe_upi_scanner_image');
       localStorage.removeItem('hh_ai_support_notes');
     } catch {
@@ -178,7 +179,7 @@ export default function PolicyModal({
               <div className="bg-[#F6EBE0] border border-[#E2C2A8] rounded-xl p-3.5 flex items-start gap-2.5 text-[#7D3411] text-xs">
                 <Info className="w-4 h-4 text-[#9A4319] shrink-0 mt-0.5" />
                 <span>
-                  <strong>Human Handwriting AI:</strong> A free, browser-first digital penmanship studio built by <strong>Plenty</strong> to turn typed drafts, study outlines, and plain text into realistic handwritten sheets without accounts or paywalls.
+                  <strong>Human Handwriting AI:</strong> A free, browser-first digital penmanship studio built by <strong>JIECH TECH .CO</strong> to turn typed drafts, study outlines, and plain text into realistic handwritten sheets without accounts or paywalls.
                 </span>
               </div>
 
@@ -202,10 +203,10 @@ export default function PolicyModal({
 
               <div className="pt-2 border-t border-[#EAE0CD] flex items-center justify-between flex-wrap gap-2 text-xs">
                 <span className="text-[#6E655A]">
-                  Maintained by <strong className="text-[#1E1B18]">Plenty (@plenty)</strong>
+                  Maintained by <strong className="text-[#1E1B18]">JIECH TECH .CO (@jjohnernest212-oss)</strong>
                 </span>
                 <a
-                  href="https://github.com/plenty"
+                  href="https://github.com/jjohnernest212-oss"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-[#9A4319] hover:underline"
@@ -323,7 +324,7 @@ export default function PolicyModal({
                   3. Copyright Inquiries &amp; DMCA Contact
                 </h4>
                 <p className="text-xs text-[#4A433A]">
-                  If you believe any content or attribution needs correction, please switch to the Contact tab or reach Plenty via GitHub (@plenty) for prompt review and resolution.
+                  If you believe any content or attribution needs correction, please switch to the Contact tab or reach JIECH TECH .CO via GitHub (@jjohnernest212-oss) for prompt review and resolution.
                 </p>
               </div>
             </>
@@ -340,12 +341,12 @@ export default function PolicyModal({
                   <p>
                     Thank you for reaching out. Because this studio runs client-side with no tracking backend, for direct developer replies please also open an issue or message on{' '}
                     <a
-                      href="https://github.com/plenty"
+                      href="https://github.com/jjohnernest212-oss"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-bold underline text-emerald-700"
                     >
-                      GitHub (@plenty) ↗
+                      GitHub (@jjohnernest212-oss) ↗
                     </a>
                     .
                   </p>
@@ -423,12 +424,12 @@ export default function PolicyModal({
 
                   <div className="flex items-center justify-between pt-1">
                     <a
-                      href="https://github.com/plenty"
+                      href="https://github.com/jjohnernest212-oss"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs font-semibold text-[#9A4319] hover:underline"
                     >
-                      Or message on GitHub (@plenty) ↗
+                      Or message on GitHub (@jjohnernest212-oss) ↗
                     </a>
                     <button
                       type="submit"
@@ -446,7 +447,7 @@ export default function PolicyModal({
 
         {/* Footer */}
         <div className="px-5 py-3 border-t border-[#EAE0CD] bg-[#FAF4E8] flex items-center justify-between text-xs text-[#6E655A]">
-          <span>&copy; 2026 Human Handwriting AI · Plenty</span>
+          <span>&copy; 2026 Human Handwriting AI · JIECH TECH .CO</span>
           <button
             type="button"
             onClick={onClose}

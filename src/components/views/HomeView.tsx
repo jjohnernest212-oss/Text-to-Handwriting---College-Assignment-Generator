@@ -149,7 +149,7 @@ export default function HomeView({
                   className="cursor-pointer font-semibold text-[#9A4319] hover:underline inline-flex items-center gap-1"
                 >
                   <Coffee className="w-3.5 h-3.5" />
-                  <span>Tip Plenty a Coffee</span>
+                  <span>Tip JIECH TECH .CO</span>
                 </button>
                 {onOpenShare && (
                   <>
@@ -695,7 +695,7 @@ Topic: Binary Search Tree Traversal
               Enjoying the smooth workflow and fast exports?
             </h2>
             <p className="text-sm sm:text-base text-[#4A433A] leading-relaxed">
-              Human Handwriting AI is 100% free with unlimited pages and no subscriptions. If this tool saved you hours tonight, you can optionally tip Plenty a coffee via UPI (India) or Bitcoin.
+              Human Handwriting AI is 100% free with unlimited pages and no subscriptions. If this tool saved you hours tonight, you can optionally tip JIECH TECH .CO a coffee via UPI (India) or Bitcoin.
             </p>
           </div>
 
@@ -715,7 +715,7 @@ Topic: Binary Search Tree Traversal
               className="cursor-pointer min-h-[46px] px-5 py-3 rounded-xl border border-[#E2C2A8] bg-[#F6EBE0] hover:bg-[#EDD9C5] text-[#8F3D15] text-sm font-semibold inline-flex items-center gap-2 transition-colors"
             >
               <Heart className="w-4 h-4 text-[#9A4319] fill-current" />
-              <span>Tip / Buy Plenty a Coffee</span>
+              <span>Tip / Buy JIECH TECH .CO a Coffee</span>
             </button>
           </div>
         </div>

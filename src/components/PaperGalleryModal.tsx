@@ -2,17 +2,14 @@ import React, { useState, useMemo } from 'react';
 import {
   X,
   Sparkles,
-  BookOpen,
   Search,
   Check,
   Layers,
-  Palette,
-  Heart,
-  HelpCircle,
-  FileText,
+  Tag,
+  RotateCcw,
 } from 'lucide-react';
 import { PaperType, PageSettings } from '../types';
-import { PAPER_DEFINITIONS, PaperDefinition } from '../utils/paperStyles';
+import { PAPER_DEFINITIONS } from '../utils/paperStyles';
 
 interface PaperGalleryModalProps {
   isOpen: boolean;
@@ -32,23 +29,56 @@ export default function PaperGalleryModal({
   const [selectedCategory, setSelectedCategory] = useState<
     'all' | 'school' | 'aesthetic' | 'realistic' | 'math'
   >('all');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const isLight = theme === 'light';
 
+  const allTags = useMemo(() => {
+    const tagCounts = new Map<string, number>();
+    PAPER_DEFINITIONS.forEach((paper) => {
+      paper.tags.forEach((tag) => {
+        tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+      });
+    });
+    return Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1]);
+  }, []);
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  };
+
+  const hasActiveFilters =
+    selectedCategory !== 'all' ||
+    selectedTags.length > 0 ||
+    searchQuery.trim().length > 0;
+
+  const resetFilters = () => {
+    setSelectedCategory('all');
+    setSelectedTags([]);
+    setSearchQuery('');
+  };
+
   const filteredPapers = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
     return PAPER_DEFINITIONS.filter((paper) => {
       const matchesCat =
         selectedCategory === 'all' || paper.category === selectedCategory;
-      const q = searchQuery.toLowerCase().trim();
+      const matchesTags =
+        selectedTags.length === 0 ||
+        selectedTags.every((tag) => paper.tags.includes(tag));
       const matchesSearch =
         !q ||
         paper.name.toLowerCase().includes(q) ||
         paper.badge.toLowerCase().includes(q) ||
-        paper.description.toLowerCase().includes(q);
-      return matchesCat && matchesSearch;
+        paper.description.toLowerCase().includes(q) ||
+        paper.category.toLowerCase().includes(q) ||
+        paper.tags.some((t) => t.toLowerCase().includes(q));
+      return matchesCat && matchesTags && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, selectedTags, searchQuery]);
 
   if (!isOpen) return null;
 
@@ -108,14 +138,75 @@ export default function PaperGalleryModal({
           </button>
         </div>
 
-        {/* Filter Bar & Search */}
+        {/* Filter Bar, Search & Ruling Tags */}
         <div
-          className={`px-5 sm:px-6 py-3 border-b flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 ${
+          className={`px-5 sm:px-6 py-3 border-b space-y-2.5 shrink-0 ${
             isLight ? 'bg-[#F5EEE0] border-[#EAE0CD]' : 'bg-[#070D1A] border-sky-300/15'
           }`}
         >
-          {/* Category Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none font-mono-code text-xs">
+          {/* Row 1: Prominent Search Bar & Result Count */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div className="relative flex-1">
+              <Search
+                className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${
+                  isLight ? 'text-[#6E655A]' : 'text-slate-400'
+                }`}
+              />
+              <input
+                type="text"
+                aria-label="Search paper rulings by name, style, or tag"
+                placeholder="Search rulings (e.g. Cornell, dot grid, French, wide, spiral, cream)..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className={`w-full pl-9 pr-8 py-2 rounded-xl text-xs font-mono-code transition-colors border outline-none ${
+                  isLight
+                    ? 'bg-[#FFFDF8] border-[#D7CCB5] text-[#1E1B18] placeholder:text-[#8A8073] focus:border-[#9A4319] focus:ring-2 focus:ring-[#9A4319]/15'
+                    : 'bg-[#0E172B] border-sky-300/20 text-white placeholder:text-slate-400 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/15'
+                }`}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className={`cursor-pointer p-1 rounded-md absolute right-2 top-1/2 -translate-y-1/2 transition-colors ${
+                    isLight
+                      ? 'text-[#6E655A] hover:text-[#1E1B18] hover:bg-[#EDE4D2]'
+                      : 'text-slate-400 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 font-mono-code text-[11px]">
+              <span className={isLight ? 'text-[#6E655A]' : 'text-slate-400'}>
+                Showing{' '}
+                <strong className={isLight ? 'text-[#1E1B18]' : 'text-white'}>
+                  {filteredPapers.length}
+                </strong>{' '}
+                of {PAPER_DEFINITIONS.length}
+              </span>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className={`cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-colors border ${
+                    isLight
+                      ? 'bg-[#FFFDF8] border-[#D7CCB5] text-[#9A4319] hover:bg-[#F6EBE0]'
+                      : 'bg-[#0E172B] border-sky-300/20 text-sky-300 hover:bg-sky-500/15'
+                  }`}
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Row 2: Category Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none font-mono-code text-xs">
             {[
               { id: 'all', label: 'All Pages' },
               { id: 'school', label: 'School Notebooks' },
@@ -142,25 +233,99 @@ export default function PaperGalleryModal({
             ))}
           </div>
 
-          {/* Quick Search */}
-          <div className="relative w-full sm:w-60 shrink-0">
-            <Search className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 ${isLight ? 'text-[#6E655A]' : 'text-slate-400'}`} />
-            <input
-              type="text"
-              placeholder="Search paper type..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className={`w-full pl-8 pr-3 py-1.5 rounded-lg text-xs font-mono-code transition-colors border outline-none ${
-                isLight
-                  ? 'bg-[#FFFDF8] border-[#D7CCB5] text-[#1E1B18] placeholder:text-[#6E655A] focus:border-[#9A4319]'
-                  : 'bg-[#0E172B] border-sky-300/20 text-white placeholder:text-slate-400 focus:border-sky-400'
+          {/* Row 3: Ruling Tag Filters */}
+          <div
+            className={`flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-dashed ${
+              isLight ? 'border-[#DDD2BC]/80' : 'border-sky-300/15'
+            }`}
+          >
+            <span
+              className={`inline-flex items-center gap-1 text-[10px] font-mono-code font-bold uppercase tracking-wider mr-1 ${
+                isLight ? 'text-[#6E655A]' : 'text-slate-400'
               }`}
-            />
+            >
+              <Tag className="w-3 h-3" />
+              <span>Tags:</span>
+            </span>
+            {allTags.map(([tag, count]) => {
+              const isActive = selectedTags.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => toggleTag(tag)}
+                  aria-pressed={isActive}
+                  className={`cursor-pointer px-2 py-0.5 rounded-md text-[10px] font-mono-code font-semibold border transition-all inline-flex items-center gap-1 ${
+                    isActive
+                      ? isLight
+                        ? 'bg-[#9A4319] border-[#9A4319] text-[#FFFDF8] shadow-2xs'
+                        : 'bg-sky-500 border-sky-400 text-slate-950 shadow-2xs'
+                      : isLight
+                      ? 'bg-[#FFFDF8] border-[#D7CCB5] text-[#4A433A] hover:border-[#9A4319]/50 hover:text-[#9A4319]'
+                      : 'bg-[#0E172B] border-sky-300/20 text-slate-300 hover:border-sky-400/50 hover:text-white'
+                  }`}
+                >
+                  <span>{tag}</span>
+                  <span
+                    className={`text-[9px] ${
+                      isActive
+                        ? isLight
+                          ? 'text-[#FFFDF8]/80'
+                          : 'text-slate-950/75'
+                        : isLight
+                        ? 'text-[#8A8073]'
+                        : 'text-slate-500'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Gallery Grid */}
-        <div className="p-4 sm:p-6 overflow-y-auto max-h-[60vh] space-y-4">
+        <div className="p-4 sm:p-6 overflow-y-auto max-h-[58vh] space-y-4">
+          {filteredPapers.length === 0 ? (
+            <div
+              className={`rounded-2xl border border-dashed py-12 px-6 text-center space-y-3 ${
+                isLight
+                  ? 'bg-[#FAF4E8] border-[#D7CCB5] text-[#4A433A]'
+                  : 'bg-[#0E172B]/60 border-sky-300/20 text-slate-300'
+              }`}
+            >
+              <Search
+                className={`w-8 h-8 mx-auto opacity-60 ${
+                  isLight ? 'text-[#9A4319]' : 'text-sky-400'
+                }`}
+              />
+              <div>
+                <p
+                  className={`font-syne text-sm font-bold ${
+                    isLight ? 'text-[#1E1B18]' : 'text-white'
+                  }`}
+                >
+                  No matching paper rulings found
+                </p>
+                <p className="font-mono-code text-[11px] mt-1 opacity-80">
+                  Try removing a tag filter or searching a different keyword like &ldquo;Ruled&rdquo;, &ldquo;Grid&rdquo;, or &ldquo;Cornell&rdquo;.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className={`cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-mono-code font-bold transition-colors ${
+                  isLight
+                    ? 'bg-[#24201C] hover:bg-[#38322C] text-[#FFFDF8]'
+                    : 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+                }`}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Search &amp; Filters</span>
+              </button>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {filteredPapers.map((paper) => {
               const isSelected = currentPaper === paper.id;
@@ -354,6 +519,25 @@ export default function PaperGalleryModal({
                     >
                       {paper.description}
                     </p>
+
+                    <div className="flex flex-wrap gap-1 mt-2">
+                      {paper.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className={`text-[9px] font-mono-code px-1.5 py-0.5 rounded border ${
+                            selectedTags.includes(tag)
+                              ? isLight
+                                ? 'bg-[#F6EBE0] border-[#9A4319]/40 text-[#9A4319] font-bold'
+                                : 'bg-sky-500/20 border-sky-400/50 text-sky-300 font-bold'
+                              : isLight
+                              ? 'bg-[#FAF4E8] border-[#EAE0CD] text-[#6E655A]'
+                              : 'bg-white/5 border-white/10 text-slate-400'
+                          }`}
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
                   <div
@@ -388,6 +572,7 @@ export default function PaperGalleryModal({
               );
             })}
           </div>
+          )}
         </div>
 
         {/* Footer */}

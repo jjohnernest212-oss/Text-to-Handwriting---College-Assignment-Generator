@@ -195,6 +195,8 @@ export const DEFAULT_PAGE_SETTINGS: PageSettings = {
   inkBlots: true, // Default to true so users immediately enjoy the realistic handwriting ink smudge artifacts
   inkBlotIntensity: 2,
   inkBlotSeed: 42,
+  inkBleed: false,
+  inkBleedIntensity: 2,
 };
 
 export const DEFAULT_STUDENT_HEADER = {

@@ -97,20 +97,20 @@ export default function HowItWorksModal({ isOpen, onClose }: HowItWorksModalProp
             <div className="mt-3 pt-3 border-t border-[#EAE0CD] flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-[#9A4319] flex items-center justify-center text-[#FFFDF8] text-[10px] font-bold">
-                  P
+                  J
                 </div>
                 <span className="text-xs font-mono-code text-[#4A433A]">
-                  Architected by <strong className="text-[#1E1B18]">Plenty (@plenty)</strong>
+                  Architected by <strong className="text-[#1E1B18]">JIECH TECH .CO (@jjohnernest212-oss)</strong>
                 </span>
               </div>
 
               <a
-                href="https://github.com/plenty"
+                href="https://github.com/jjohnernest212-oss"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="cursor-pointer text-[11px] font-mono-code font-bold bg-[#FFFDF8] hover:bg-[#EDE4D2] text-[#1E1B18] px-3 py-1 rounded-full transition-colors flex items-center gap-1.5 border border-[#D7CCB5] active:scale-95 shadow-2xs"
               >
-                <span>Follow Plenty</span>
+                <span>Follow on GitHub</span>
                 <span>↗</span>
               </a>
             </div>

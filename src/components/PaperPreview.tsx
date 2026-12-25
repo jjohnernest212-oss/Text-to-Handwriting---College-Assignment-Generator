@@ -21,6 +21,18 @@ import PenStrokeJitterCanvas from './PenStrokeJitterCanvas';
 import { getLinesPerPage, getCharsPerLine, formatTextToPaperLines } from '../utils/paginationUtils';
 import { getPaperBackgroundStyle } from '../utils/paperStyles';
 
+// Deterministic PRNG matching exportUtils so live preview and exported PDF/PNG share identical organic variation
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 interface PaperPreviewProps {
   theme?: 'dark' | 'light';
   pageIndex: number;
@@ -233,6 +245,9 @@ export default function PaperPreview({
       );
     }
 
+    const prng = mulberry32((pageIndex + 1) * 3137 + (settings.inkBlotSeed || 42));
+    const intensity = settings.jitterIntensity || 2;
+
     return (
       <div
         className="select-text space-y-0"
@@ -250,8 +265,8 @@ export default function PaperPreview({
           }
 
           const words = line.split(' ');
-          const lineTilt = ((lIdx % 5) - 2) * (0.05 * settings.jitterIntensity);
-          const baselineShift = ((lIdx % 3) - 1) * (0.4 * settings.jitterIntensity);
+          const lineTilt = (prng() - 0.5) * 0.28 * intensity;
+          const baselineShift = (prng() - 0.5) * 1.5 * intensity;
 
           const isJustified =
             settings.justification === 'full' &&
@@ -265,7 +280,7 @@ export default function PaperPreview({
               style={{
                 height: `${settings.lineHeight}px`,
                 lineHeight: `${settings.lineHeight}px`,
-                transform: `rotate(${lineTilt}deg) translateY(${baselineShift}px)`,
+                transform: `rotate(${lineTilt.toFixed(3)}deg) translateY(${baselineShift.toFixed(2)}px)`,
                 transformOrigin: 'left center',
                 display: 'flex',
                 flexWrap: 'nowrap',
@@ -275,13 +290,15 @@ export default function PaperPreview({
               }}
             >
               {words.map((word, wIdx) => {
-                const wordJitter = ((wIdx % 4) - 1.5) * (0.08 * settings.jitterIntensity);
+                const wordTilt = (prng() - 0.5) * 0.56 * intensity;
+                const wordShiftY = (prng() - 0.5) * 0.9 * intensity;
+                const wordGap = Math.max(0, settings.wordSpacing + (prng() - 0.5) * 1.2 * intensity);
                 return (
                   <span
                     key={wIdx}
                     style={{
-                      marginRight: isJustified ? undefined : `${settings.wordSpacing}px`,
-                      transform: `rotate(${wordJitter}deg)`,
+                      marginRight: isJustified ? undefined : `${wordGap.toFixed(2)}px`,
+                      transform: `translateY(${wordShiftY.toFixed(2)}px) rotate(${wordTilt.toFixed(3)}deg)`,
                       display: 'inline-block',
                     }}
                   >
@@ -311,6 +328,22 @@ export default function PaperPreview({
   for (let i = 5; i <= linesPerPage; i += 5) {
     lineMarkers.push(i);
   }
+
+  // Capillary ink bleed / paper fiber feathering parameters
+  const bleedEnabled = Boolean(settings.inkBleed);
+  const bleedLevel = Math.min(3, Math.max(1, settings.inkBleedIntensity || 2));
+  const bleedFilterId = `ink-bleed-${pageIndex}`;
+  const bleedDispScale = bleedLevel === 1 ? 0.65 : bleedLevel === 2 ? 1.15 : 1.75;
+  const bleedHaloStdDev = bleedLevel === 1 ? 0.35 : bleedLevel === 2 ? 0.58 : 0.85;
+  const bleedHaloSlope = bleedLevel === 1 ? 0.28 : bleedLevel === 2 ? 0.42 : 0.56;
+  const bleedTextShadow = bleedEnabled
+    ? bleedLevel === 1
+      ? `0 0 0.55px ${settings.inkColor}44`
+      : bleedLevel === 2
+      ? `0 0 0.9px ${settings.inkColor}55, 0.25px 0.1px 0.45px ${settings.inkColor}33`
+      : `0 0 1.45px ${settings.inkColor}66, 0.35px 0.15px 0.65px ${settings.inkColor}44, -0.25px 0.2px 0.55px ${settings.inkColor}33`
+    : undefined;
+  const bleedTextFilter = bleedEnabled ? `url(#${bleedFilterId})` : undefined;
 
   return (
     <div
@@ -516,6 +549,56 @@ export default function PaperPreview({
               ...getPaperBackgroundStyle(settings.paperType, settings.lineHeight, settings.topMargin),
             }}
           >
+            {/* Optional Realistic Capillary Ink Bleed & Fiber Feathering SVG Filter */}
+            {bleedEnabled && (
+              <svg
+                width="0"
+                height="0"
+                aria-hidden="true"
+                className="absolute pointer-events-none"
+                style={{ position: 'absolute', width: 0, height: 0, overflow: 'hidden' }}
+              >
+                <defs>
+                  <filter
+                    id={bleedFilterId}
+                    filterUnits="objectBoundingBox"
+                    primitiveUnits="userSpaceOnUse"
+                    x="-4%"
+                    y="-2%"
+                    width="108%"
+                    height="104%"
+                  >
+                    <feTurbulence
+                      type="fractalNoise"
+                      baseFrequency="0.82 0.38"
+                      numOctaves="2"
+                      seed={(settings.inkBlotSeed || 42) + pageIndex}
+                      result="fiberNoise"
+                    />
+                    <feDisplacementMap
+                      in="SourceGraphic"
+                      in2="fiberNoise"
+                      scale={bleedDispScale}
+                      xChannelSelector="R"
+                      yChannelSelector="G"
+                      result="featheredInk"
+                    />
+                    <feGaussianBlur
+                      in="featheredInk"
+                      stdDeviation={bleedHaloStdDev}
+                      result="haloBlur"
+                    />
+                    <feComponentTransfer in="haloBlur" result="softHalo">
+                      <feFuncA type="linear" slope={bleedHaloSlope} />
+                    </feComponentTransfer>
+                    <feMerge>
+                      <feMergeNode in="softHalo" />
+                      <feMergeNode in="featheredInk" />
+                    </feMerge>
+                  </filter>
+                </defs>
+              </svg>
+            )}
             {/* Spiral Bound Left Wire Rings & Micro-Perforations */}
             {settings.paperType === 'spiral-notebook' && (
               <div className="absolute left-0 top-0 bottom-0 w-8 pointer-events-none z-20 flex flex-col justify-between py-4 select-none">
@@ -614,6 +697,8 @@ export default function PaperPreview({
                   fontFamily: fontFamilyCss,
                   color: settings.inkColor,
                   opacity: settings.inkOpacity * 0.9,
+                  textShadow: bleedTextShadow,
+                  filter: bleedTextFilter,
                 }}
               >
                 <div className="flex items-center gap-4">
@@ -656,6 +741,8 @@ export default function PaperPreview({
                 opacity: settings.inkOpacity,
                 fontWeight:
                   settings.inkThickness > 1.2 ? 600 : settings.inkThickness < 0.9 ? 300 : 400,
+                textShadow: bleedTextShadow,
+                filter: bleedTextFilter,
               }}
             >
               {pageText ? (

@@ -79,7 +79,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
 
   const activeUpi = CREATOR_UPI_IDS[selectedUpiIndex] || CREATOR_UPI_IDS[0];
   const currentAmount = customAmount ? Number(customAmount) || selectedAmount : selectedAmount;
-  const payeeName = 'Plenty';
+  const payeeName = 'JIECH TECH .CO';
 
   // UPI URI
   const upiDeepLink = `upi://pay?pa=${encodeURIComponent(activeUpi.id)}&pn=${encodeURIComponent(
@@ -95,7 +95,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
     : BTC_PRESETS[selectedBtcIndex]?.usd || 5;
 
   const bitcoinUri = `bitcoin:${CREATOR_BITCOIN_ADDRESS}?amount=${activeBtcAmount}&label=${encodeURIComponent(
-    'Plenty - Text to Handwriting'
+    'JIECH TECH .CO - Text to Handwriting'
   )}`;
 
   // Generate UPI QR
@@ -252,7 +252,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
             </div>
             <div>
               <h2 className="font-syne text-base font-extrabold uppercase text-[#1E1B18] tracking-tight flex items-center gap-2 flex-wrap">
-                <span>Tip Plenty / Coffee Fund</span>
+                <span>Tip JIECH TECH .CO / Coffee Fund</span>
                 <span className="text-[9px] font-mono-code bg-[#F6EBE0] text-[#9A4319] border border-[#E2C2A8] px-1.5 py-0.5 rounded font-bold uppercase">
                   {paymentMethod === 'bitcoin' ? 'Bitcoin ₿' : 'PhonePe UPI'}
                 </span>
@@ -459,7 +459,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
                     onClick={() =>
                       handleDownloadQr(
                         generatedBtcQrDataUrl,
-                        'Plenty_Bitcoin_Tip_QR.png'
+                        'JIECH_TECH_CO_Bitcoin_Tip_QR.png'
                       )
                     }
                     className="cursor-pointer text-xs font-mono-code font-bold text-[#1E1B18] bg-[#FFFDF8] hover:bg-[#EDE4D2] py-1.5 px-3 rounded-xl flex items-center gap-1.5 border border-[#D7CCB5] transition-all active:scale-95"
@@ -478,7 +478,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
                   Bitcoin Address (Bech32):
                 </label>
                 <span className="text-[9px] text-[#9A4319] font-bold">
-                  Beneficiary: Plenty
+                  Beneficiary: JIECH TECH .CO
                 </span>
               </div>
 
@@ -798,7 +798,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
                   UPI IDs (Click To Copy):
                 </label>
                 <span className="text-[9px] text-[#9A4319] font-bold">
-                  Beneficiary: Plenty
+                  Beneficiary: JIECH TECH .CO
                 </span>
               </div>
 

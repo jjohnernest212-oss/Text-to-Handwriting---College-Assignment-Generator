@@ -25,12 +25,51 @@ export interface StudentReview {
   pagesSaved?: number;
 }
 
+const STORAGE_KEY = 'student_testimonials_data_v3';
+const LEGACY_STORAGE_KEY = 'student_testimonials_data';
+const SEED_REVIEW_IDS = new Set([
+  'rev-rhema',
+  'rev-rema',
+  'rev-shivu-sah',
+  'rev-akchey',
+  'rev-traore',
+  'rev-yao',
+  'rev-priyanshu',
+  'rev-divya',
+]);
+
 export const INITIAL_STUDENT_REVIEWS: StudentReview[] = [
   {
-    id: 'rev-rhema',
-    name: 'Rhema',
+    id: 'rev-shivu-sah',
+    name: 'Shivu Sah',
+    major: 'Computer Science (DevOps & Cloud), 3rd Year',
+    avatarText: 'SS',
+    avatarBg: 'from-amber-500 to-orange-600',
+    rating: 5,
+    date: '3 days ago',
+    comment:
+      'The diagram tool and ink blot simulation are absolute game changers for Computer Science students. I drew database ER diagrams and network topology sketches directly onto ruled notebook paper. It looks like it was penned with a real 0.5mm gel pen and ruler.',
+    badge: 'Verified CS Student • Systems Dept.',
+    pagesSaved: 48,
+  },
+  {
+    id: 'rev-traore',
+    name: 'Traore',
+    major: 'Computer Science & Cybersecurity, 3rd Year',
+    avatarText: 'TR',
+    avatarBg: 'from-blue-500 to-cyan-600',
+    rating: 5,
+    date: '4 days ago',
+    comment:
+      'The new full text justification setting simulates formal university assignment submission formats to perfection. Combined with the vintage paper book background, our cybersecurity lab manual looked like a real handwritten research log.',
+    badge: 'Verified CS Student • Security Lab',
+    pagesSaved: 60,
+  },
+  {
+    id: 'rev-rema',
+    name: 'Rema',
     major: 'Computer Science & Engineering, 4th Year',
-    avatarText: 'RH',
+    avatarText: 'RM',
     avatarBg: 'from-indigo-500 to-purple-600',
     rating: 5,
     date: '2 days ago',
@@ -38,84 +77,6 @@ export const INITIAL_STUDENT_REVIEWS: StudentReview[] = [
       'Saved my 35-page Compiler Design & Operating Systems assignment! Our professor is notoriously strict about manual handwritten submissions and inspects margins carefully. The ink jitter and full justification make it look 100% naturally written. Got an A+!',
     badge: 'Verified CS Student • 35 Pages Exported',
     pagesSaved: 35,
-  },
-  {
-    id: 'rev-shivu-sah',
-    name: 'Shivu Sah',
-    major: 'Information Technology (DevOps & Cloud), 3rd Year',
-    avatarText: 'SS',
-    avatarBg: 'from-amber-500 to-orange-600',
-    rating: 5,
-    date: '3 days ago',
-    comment:
-      'The diagram tool and ink blot simulation are absolute game changers for IT students. I drew database ER diagrams and network topology sketches directly onto ruled notebook paper. It looks like it was penned with a real 0.5mm gel pen and ruler.',
-    badge: 'Verified IT Student • Systems Dept.',
-    pagesSaved: 48,
-  },
-  {
-    id: 'rev-akchey',
-    name: 'Akchey',
-    major: 'Computer Science (AI & Machine Learning), 2nd Year',
-    avatarText: 'AK',
-    avatarBg: 'from-emerald-500 to-teal-600',
-    rating: 5,
-    date: 'Yesterday',
-    comment:
-      'Sunday night 11:30 PM deadlines with 6 pending Data Structures & Algorithms lab writeups used to mean awful wrist cramps. Now I paste my code explanations, toggle natural ink stroke jitter, and export crisp 300 DPI PDF. Huge respect to Plenty for building this!',
-    badge: 'Verified CS Student • DSA Lab Records',
-    pagesSaved: 52,
-  },
-  {
-    id: 'rev-traore',
-    name: 'Traore',
-    major: 'Information Technology & Cybersecurity, 3rd Year',
-    avatarText: 'TR',
-    avatarBg: 'from-blue-500 to-cyan-600',
-    rating: 5,
-    date: '4 days ago',
-    comment:
-      'The new full text justification setting simulates formal university assignment submission formats to perfection. Combined with the vintage paper book background, our cybersecurity lab manual looked like a real handwritten research log.',
-    badge: 'Verified IT Student • Security Lab',
-    pagesSaved: 60,
-  },
-  {
-    id: 'rev-yao',
-    name: 'Yao',
-    major: 'Computer Science & Software Architecture, Final Year',
-    avatarText: 'YA',
-    avatarBg: 'from-rose-500 to-pink-600',
-    rating: 5,
-    date: '5 days ago',
-    comment:
-      'I created a custom TTF font of my actual handwriting from Calligraphr and uploaded it. The pen pressure variations and micro ink accumulations at stroke ends make it 100% indistinguishable from my real notebook. Truly miraculous for CS seniors.',
-    badge: 'Verified CS Student • Custom Font User',
-    pagesSaved: 38,
-  },
-  {
-    id: 'rev-priyanshu',
-    name: 'Priyanshu',
-    major: 'Information Technology (Web & Database Tech), Final Year',
-    avatarText: 'PR',
-    avatarBg: 'from-violet-500 to-indigo-600',
-    rating: 5,
-    date: '6 days ago',
-    comment:
-      'I tipped Plenty via PhonePe UPI right away because this tool saved me from an attendance penalty in our software testing lab. The mobile layout makes it seamless to paste assignments from your phone, and the PDF download is flawless.',
-    badge: 'Verified IT Supporter • ₹ PhonePe Tip',
-    pagesSaved: 44,
-  },
-  {
-    id: 'rev-divya',
-    name: 'Divya Patel',
-    major: 'Computer Science (Information Security), 3rd Year',
-    avatarText: 'DP',
-    avatarBg: 'from-cyan-500 to-blue-600',
-    rating: 5,
-    date: '1 week ago',
-    comment:
-      'The random ink stroke jitter and realistic paper textures give genuine depth. When professors flip through physical printed printouts, the slight baseline tilt and natural ink pooling fool everyone. Best study tool ever.',
-    badge: 'Verified CS Student • InfoSec Dept.',
-    pagesSaved: 31,
   },
 ];
 
@@ -130,9 +91,24 @@ export default function StudentTestimonials({
 }: StudentTestimonialsProps) {
   const [reviews, setReviews] = useState<StudentReview[]>(() => {
     try {
-      const saved = localStorage.getItem('student_testimonials_data');
-      if (saved) {
-        return JSON.parse(saved);
+      const savedV3 = localStorage.getItem(STORAGE_KEY);
+      if (savedV3) {
+        const parsed = JSON.parse(savedV3);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy) {
+        const parsed = JSON.parse(legacy);
+        if (Array.isArray(parsed)) {
+          const customReviews = parsed.filter(
+            (r: StudentReview) => r && !SEED_REVIEW_IDS.has(r.id)
+          );
+          const merged = [...customReviews, ...INITIAL_STUDENT_REVIEWS];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          return merged;
+        }
       }
     } catch {
       // Fallback to default
@@ -174,7 +150,7 @@ export default function StudentTestimonials({
     const updated = [newRev, ...reviews];
     setReviews(updated);
     try {
-      localStorage.setItem('student_testimonials_data', JSON.stringify(updated));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     } catch {
       // Ignore storage errors
     }
@@ -265,7 +241,7 @@ export default function StudentTestimonials({
                 className="cursor-pointer px-3.5 py-2 rounded-xl text-xs font-mono-code font-semibold bg-[#A84B1C] hover:bg-[#8F3D15] text-[#FFFDF8] flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
               >
                 <Heart className="w-3.5 h-3.5 fill-current" />
-                <span>Tip Plenty (UPI / BTC)</span>
+                <span>Tip JIECH TECH .CO (UPI / BTC)</span>
               </button>
             )}
           </div>
@@ -339,7 +315,7 @@ export default function StudentTestimonials({
             }`}
           >
             <div className={`font-bold text-sm mb-1 flex items-center gap-1 ${isLight ? 'text-[#A84B1C]' : 'text-amber-300'}`}>
-              <span>☕ Plenty</span>
+              <span>☕ JIECH TECH .CO</span>
             </div>
             <div className={`font-syne text-lg font-bold ${isLight ? 'text-[#1E2430]' : 'text-white'}`}>
               By a Student
@@ -384,7 +360,7 @@ export default function StudentTestimonials({
                       required
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
-                      placeholder="e.g. Rhema / Alex"
+                      placeholder="e.g. Shivu / Alex"
                       className={`w-full px-3 py-2 rounded-lg border text-xs font-sans ${
                         isLight
                           ? 'bg-[#FAF4E8] border-[#D7CCB5] text-[#1E1B18] focus:bg-[#FFFDF8] focus:border-[#9A4319]'
@@ -401,7 +377,7 @@ export default function StudentTestimonials({
                       type="text"
                       value={newMajor}
                       onChange={(e) => setNewMajor(e.target.value)}
-                      placeholder="e.g. Computer Science (AI/ML) or Information Tech, 3rd Year"
+                      placeholder="e.g. Computer Science (CS), 3rd Year"
                       className={`w-full px-3 py-2 rounded-lg border text-xs font-sans ${
                         isLight
                           ? 'bg-[#FAF4E8] border-[#D7CCB5] text-[#1E1B18] focus:bg-[#FFFDF8] focus:border-[#9A4319]'

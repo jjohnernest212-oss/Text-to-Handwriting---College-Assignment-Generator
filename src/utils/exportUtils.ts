@@ -301,6 +301,31 @@ export async function renderPageDirectToCanvas({
     ctx.globalAlpha = 1.0;
   }
 
+  // Optional realistic ink bleed / capillary fiber feathering helper
+  const bleedEnabled = Boolean(settings.inkBleed);
+  const bleedLevel = Math.min(3, Math.max(1, settings.inkBleedIntensity || 2));
+  const drawTextWithOptionalBleed = (label: string, x: number, y: number) => {
+    if (bleedEnabled) {
+      const haloBlur = bleedLevel === 1 ? 1.1 : bleedLevel === 2 ? 1.8 : 2.8;
+      const haloAlpha = bleedLevel === 1 ? 0.24 : bleedLevel === 2 ? 0.34 : 0.44;
+      const featherOffset = bleedLevel === 1 ? 0.28 : bleedLevel === 2 ? 0.42 : 0.62;
+      const baseAlpha = ctx.globalAlpha;
+
+      ctx.save();
+      ctx.shadowColor = settings.inkColor;
+      ctx.shadowBlur = haloBlur;
+      ctx.globalAlpha = baseAlpha * haloAlpha;
+      ctx.fillText(label, x, y);
+      ctx.shadowBlur = 0;
+
+      ctx.globalAlpha = baseAlpha * (bleedLevel === 1 ? 0.14 : bleedLevel === 2 ? 0.2 : 0.26);
+      ctx.fillText(label, x + featherOffset, y + featherOffset * 0.4);
+      ctx.fillText(label, x - featherOffset * 0.7, y + featherOffset * 0.5);
+      ctx.restore();
+    }
+    ctx.fillText(label, x, y);
+  };
+
   // 5. Student Header
   if (headerInfo?.enabled) {
     ctx.save();
@@ -314,7 +339,7 @@ export async function renderPageDirectToCanvas({
     if (headerInfo.rollNo) leftParts.push(`Roll No: ${headerInfo.rollNo}`);
     if (leftParts.length > 0) {
       ctx.textAlign = 'left';
-      ctx.fillText(leftParts.join('     '), 32, headerY);
+      drawTextWithOptionalBleed(leftParts.join('     '), 32, headerY);
     }
 
     const rightParts: string[] = [];
@@ -323,7 +348,7 @@ export async function renderPageDirectToCanvas({
     if (headerInfo.showPageNumber) rightParts.push(`Page ${pageIndex + 1}/${totalPages}`);
     if (rightParts.length > 0) {
       ctx.textAlign = 'right';
-      ctx.fillText(rightParts.join('     '), width - 32, headerY);
+      drawTextWithOptionalBleed(rightParts.join('     '), width - 32, headerY);
     }
     ctx.restore();
   }
@@ -367,16 +392,28 @@ export async function renderPageDirectToCanvas({
     }
 
     let curX = settings.leftMargin;
+    const intensity = settings.jitterIntensity || 2;
+    const degToRad = Math.PI / 180;
     const lineTilt = settings.humanJitter
-      ? ((lIdx % 5) - 2) * (0.003 * (settings.jitterIntensity || 2))
+      ? ((prng() - 0.5) * 0.28 * intensity) * degToRad
       : 0;
     const baselineShift = settings.humanJitter
-      ? ((lIdx % 3) - 1) * (0.4 * (settings.jitterIntensity || 2))
+      ? (prng() - 0.5) * 1.5 * intensity
       : 0;
 
-    words.forEach((word, wIdx) => {
+    words.forEach((word) => {
+      const wordTilt = settings.humanJitter
+        ? ((prng() - 0.5) * 0.56 * intensity) * degToRad
+        : 0;
+      const wordShiftY = settings.humanJitter
+        ? (prng() - 0.5) * 0.9 * intensity
+        : 0;
+      const gapJitter = settings.humanJitter && !isJustified
+        ? (prng() - 0.5) * 1.2 * intensity
+        : 0;
+
       if (!word) {
-        curX += wordSpacing;
+        curX += Math.max(0, wordSpacing + gapJitter);
         return;
       }
 
@@ -384,10 +421,9 @@ export async function renderPageDirectToCanvas({
 
       ctx.save();
       if (settings.humanJitter) {
-        const wordTilt = ((wIdx % 4) - 1.5) * (0.006 * (settings.jitterIntensity || 2));
-        ctx.translate(curX, baselineY + baselineShift);
+        ctx.translate(curX, baselineY + baselineShift + wordShiftY);
         ctx.rotate(lineTilt + wordTilt);
-        ctx.fillText(word, 0, 0);
+        drawTextWithOptionalBleed(word, 0, 0);
 
         // Pen pressure stroke endpoint deposit simulation
         const radius = (0.7 + prng() * 1.0) * (settings.inkThickness || 1);
@@ -396,11 +432,11 @@ export async function renderPageDirectToCanvas({
         ctx.arc(wordWidth + (prng() - 0.5) * 1.2, (prng() - 0.5) * 1.2, radius, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        ctx.fillText(word, curX, baselineY);
+        drawTextWithOptionalBleed(word, curX, baselineY);
       }
       ctx.restore();
 
-      curX += wordWidth + (isJustified ? wordSpacing : settings.wordSpacing + 6);
+      curX += wordWidth + (isJustified ? wordSpacing : Math.max(0, settings.wordSpacing + 6 + gapJitter));
     });
   });
 

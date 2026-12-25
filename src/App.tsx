@@ -3,33 +3,32 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import { useState, useRef, useMemo, useEffect, useCallback, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import Background3DScene from './components/Background3DScene';
 import HomeView from './components/views/HomeView';
-import FeaturesView from './components/views/FeaturesView';
-import StylesGalleryView from './components/views/StylesGalleryView';
-import PaperTemplatesView from './components/views/PaperTemplatesView';
-import ToolsView from './components/views/ToolsView';
-import FaqView from './components/views/FaqView';
-import PaperPreview from './components/PaperPreview';
-import UnifiedControlsPanel from './components/UnifiedControlsPanel';
-import DiagramModal from './components/DiagramModal';
-import HowItWorksModal from './components/HowItWorksModal';
-import BuyCoffeeModal from './components/BuyCoffeeModal';
-import ExportModal from './components/ExportModal';
-import PolicyModal, { PolicyTab } from './components/PolicyModal';
-import PaperGalleryModal from './components/PaperGalleryModal';
 import FloatingActions from './components/FloatingActions';
 import AdBannerSlot from './components/AdBannerSlot';
-import ShareModal from './components/ShareModal';
-import {
-  downloadAssignmentAsPdf,
-  downloadAssignmentSinglePage,
-  ExportProgress,
-} from './utils/exportUtils';
+import type { ExportProgress } from './utils/exportUtils';
+import type { PolicyTab } from './components/PolicyModal';
 import { PAPER_DEFINITIONS_MAP } from './utils/paperStyles';
+
+// Lazy-loaded heavy modules & secondary routes for fast initial paint
+const Background3DScene = lazy(() => import('./components/Background3DScene'));
+const FeaturesView = lazy(() => import('./components/views/FeaturesView'));
+const StylesGalleryView = lazy(() => import('./components/views/StylesGalleryView'));
+const PaperTemplatesView = lazy(() => import('./components/views/PaperTemplatesView'));
+const ToolsView = lazy(() => import('./components/views/ToolsView'));
+const FaqView = lazy(() => import('./components/views/FaqView'));
+const PaperPreview = lazy(() => import('./components/PaperPreview'));
+const UnifiedControlsPanel = lazy(() => import('./components/UnifiedControlsPanel'));
+const DiagramModal = lazy(() => import('./components/DiagramModal'));
+const HowItWorksModal = lazy(() => import('./components/HowItWorksModal'));
+const BuyCoffeeModal = lazy(() => import('./components/BuyCoffeeModal'));
+const ExportModal = lazy(() => import('./components/ExportModal'));
+const PolicyModal = lazy(() => import('./components/PolicyModal'));
+const PaperGalleryModal = lazy(() => import('./components/PaperGalleryModal'));
+const ShareModal = lazy(() => import('./components/ShareModal'));
 import { TOOLS_CATALOG, ToolDefinition } from './data/platformContent';
 
 import {
@@ -576,6 +575,7 @@ export default function App() {
         status: 'Starting authentic handwritten PDF export...',
       });
 
+      const { downloadAssignmentAsPdf } = await import('./utils/exportUtils');
       await downloadAssignmentAsPdf({
         pages: safePages,
         settings,
@@ -603,6 +603,7 @@ export default function App() {
     try {
       setIsExporting(true);
       const safePages = pages && pages.length > 0 ? pages : [''];
+      const { downloadAssignmentSinglePage } = await import('./utils/exportUtils');
       await downloadAssignmentSinglePage({
         pages: safePages,
         pageIndex: safePageIndex,
@@ -681,8 +682,10 @@ export default function App() {
         currentPage === 'editor' ? 'pb-16 lg:pb-0' : ''
       }`}
     >
-      {/* Animated Catchy 3D Background Canvas */}
-      <Background3DScene />
+      {/* Animated Catchy 3D Background Canvas (lazy so initial paint is instant) */}
+      <Suspense fallback={null}>
+        <Background3DScene />
+      </Suspense>
 
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Keyboard Accessibility Skip Link */}
@@ -719,52 +722,67 @@ export default function App() {
           />
         )}
 
-        {currentPage === 'features' && (
-          <FeaturesView
-            theme={theme}
-            onNavigate={(page) => navigateTo(page, null)}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="flex-1 flex items-center justify-center py-20 text-xs font-mono-code text-[#6E655A]">
+              Loading studio view...
+            </div>
+          }
+        >
+          {currentPage === 'features' && (
+            <FeaturesView
+              theme={theme}
+              onNavigate={(page) => navigateTo(page, null)}
+            />
+          )}
 
-        {currentPage === 'styles' && (
-          <StylesGalleryView
-            theme={theme}
-            activeFontId={settings.fontId}
-            customFonts={customFonts}
-            onSelectStyle={handleSelectStyleFromGallery}
-            onUploadCustomFont={handleCustomFontUpload}
-          />
-        )}
+          {currentPage === 'styles' && (
+            <StylesGalleryView
+              theme={theme}
+              activeFontId={settings.fontId}
+              customFonts={customFonts}
+              onSelectStyle={handleSelectStyleFromGallery}
+              onUploadCustomFont={handleCustomFontUpload}
+            />
+          )}
 
-        {currentPage === 'papers' && (
-          <PaperTemplatesView
-            theme={theme}
-            activePaper={settings.paperType}
-            onSelectPaper={(paperId, rec) => handleSelectPaper(paperId, rec, true)}
-          />
-        )}
+          {currentPage === 'papers' && (
+            <PaperTemplatesView
+              theme={theme}
+              activePaper={settings.paperType}
+              onSelectPaper={(paperId, rec) => handleSelectPaper(paperId, rec, true)}
+            />
+          )}
 
-        {currentPage === 'tools' && (
-          <ToolsView
-            theme={theme}
-            selectedToolSlug={selectedToolSlug}
-            onSelectTool={(slug) => navigateTo('tools', slug)}
-            onOpenToolInEditor={handleOpenToolInEditor}
-            onNavigate={(page) => navigateTo(page, null)}
-          />
-        )}
+          {currentPage === 'tools' && (
+            <ToolsView
+              theme={theme}
+              selectedToolSlug={selectedToolSlug}
+              onSelectTool={(slug) => navigateTo('tools', slug)}
+              onOpenToolInEditor={handleOpenToolInEditor}
+              onNavigate={(page) => navigateTo(page, null)}
+            />
+          )}
 
-        {currentPage === 'faq' && (
-          <FaqView
-            theme={theme}
-            onNavigate={(page) => navigateTo(page, null)}
-            onOpenPolicy={openPolicy}
-            onOpenBuyCoffee={() => setIsBuyCoffeeOpen(true)}
-          />
-        )}
+          {currentPage === 'faq' && (
+            <FaqView
+              theme={theme}
+              onNavigate={(page) => navigateTo(page, null)}
+              onOpenPolicy={openPolicy}
+              onOpenBuyCoffee={() => setIsBuyCoffeeOpen(true)}
+            />
+          )}
+        </Suspense>
 
         {/* Distraction-Free Handwriting Editor Workspace */}
         {currentPage === 'editor' && (
+          <Suspense
+            fallback={
+              <div className="flex-1 flex items-center justify-center py-20 text-xs font-mono-code text-[#6E655A]">
+                Loading handwriting studio...
+              </div>
+            }
+          >
           <div className="flex-1 flex flex-col">
             {/* Mobile Top Segmented Switcher */}
             <div className="flex lg:hidden px-3 py-2.5 border-b border-[#DDD2BC] bg-[#FAF4E8]/95 gap-2 shrink-0">
@@ -1055,6 +1073,7 @@ export default function App() {
               </div>
             </section>
           </div>
+          </Suspense>
         )}
       </main>
 
@@ -1095,60 +1114,76 @@ export default function App() {
         onToggleMarginGuides={toggleMarginGuides}
       />
 
-      {/* Modals */}
-      <DiagramModal
-        isOpen={isDiagramModalOpen}
-        onClose={() => setIsDiagramModalOpen(false)}
-        currentPageIndex={safePageIndex}
-        onAddDiagram={handleAddDiagram}
-      />
+      {/* Lazily mounted Modals (loaded only when opened) */}
+      <Suspense fallback={null}>
+        {isDiagramModalOpen && (
+          <DiagramModal
+            isOpen={isDiagramModalOpen}
+            onClose={() => setIsDiagramModalOpen(false)}
+            currentPageIndex={safePageIndex}
+            onAddDiagram={handleAddDiagram}
+          />
+        )}
 
-      <HowItWorksModal
-        isOpen={isHowItWorksOpen}
-        onClose={() => setIsHowItWorksOpen(false)}
-      />
+        {isHowItWorksOpen && (
+          <HowItWorksModal
+            isOpen={isHowItWorksOpen}
+            onClose={() => setIsHowItWorksOpen(false)}
+          />
+        )}
 
-      <BuyCoffeeModal
-        isOpen={isBuyCoffeeOpen}
-        onClose={() => setIsBuyCoffeeOpen(false)}
-      />
+        {isBuyCoffeeOpen && (
+          <BuyCoffeeModal
+            isOpen={isBuyCoffeeOpen}
+            onClose={() => setIsBuyCoffeeOpen(false)}
+          />
+        )}
 
-      <ShareModal
-        isOpen={isShareModalOpen}
-        onClose={() => setIsShareModalOpen(false)}
-        onNotify={showToast}
-      />
+        {isShareModalOpen && (
+          <ShareModal
+            isOpen={isShareModalOpen}
+            onClose={() => setIsShareModalOpen(false)}
+            onNotify={showToast}
+          />
+        )}
 
-      <ExportModal
-        theme={theme}
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        currentPageIndex={safePageIndex}
-        totalPages={pages.length}
-        paperRef={paperRef}
-        pages={pages}
-        settings={settings}
-        fontFamilyCss={activeFontFamilyCss}
-        diagrams={diagrams}
-        headerInfo={headerInfo}
-      />
+        {isExportModalOpen && (
+          <ExportModal
+            theme={theme}
+            isOpen={isExportModalOpen}
+            onClose={() => setIsExportModalOpen(false)}
+            currentPageIndex={safePageIndex}
+            totalPages={pages.length}
+            paperRef={paperRef}
+            pages={pages}
+            settings={settings}
+            fontFamilyCss={activeFontFamilyCss}
+            diagrams={diagrams}
+            headerInfo={headerInfo}
+          />
+        )}
 
-      <PolicyModal
-        isOpen={policyModalType !== null}
-        onClose={closePolicy}
-        type={policyModalType || 'about'}
-        onClearLocalData={handleResetWorkspaceDraft}
-      />
+        {policyModalType !== null && (
+          <PolicyModal
+            isOpen={policyModalType !== null}
+            onClose={closePolicy}
+            type={policyModalType || 'about'}
+            onClearLocalData={handleResetWorkspaceDraft}
+          />
+        )}
 
-      <PaperGalleryModal
-        isOpen={isPaperGalleryOpen}
-        onClose={() => setIsPaperGalleryOpen(false)}
-        currentPaper={settings.paperType}
-        theme={theme}
-        onSelectPaper={(newPaperId, recSettings) =>
-          handleSelectPaper(newPaperId, recSettings, false)
-        }
-      />
+        {isPaperGalleryOpen && (
+          <PaperGalleryModal
+            isOpen={isPaperGalleryOpen}
+            onClose={() => setIsPaperGalleryOpen(false)}
+            currentPaper={settings.paperType}
+            theme={theme}
+            onSelectPaper={(newPaperId, recSettings) =>
+              handleSelectPaper(newPaperId, recSettings, false)
+            }
+          />
+        )}
+      </Suspense>
 
       {/* Mobile Thumb-Zone Bottom Bar (Rendered only inside Editor on small viewports) */}
       {currentPage === 'editor' && (
