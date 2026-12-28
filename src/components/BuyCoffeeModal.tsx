@@ -79,7 +79,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
 
   const activeUpi = CREATOR_UPI_IDS[selectedUpiIndex] || CREATOR_UPI_IDS[0];
   const currentAmount = customAmount ? Number(customAmount) || selectedAmount : selectedAmount;
-  const payeeName = 'JIECH TECH .CO';
+  const payeeName = 'Plenty';
 
   // UPI URI
   const upiDeepLink = `upi://pay?pa=${encodeURIComponent(activeUpi.id)}&pn=${encodeURIComponent(
@@ -95,7 +95,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
     : BTC_PRESETS[selectedBtcIndex]?.usd || 5;
 
   const bitcoinUri = `bitcoin:${CREATOR_BITCOIN_ADDRESS}?amount=${activeBtcAmount}&label=${encodeURIComponent(
-    'JIECH TECH .CO - Text to Handwriting'
+    'Plenty - Human Handwriting'
   )}`;
 
   // Generate UPI QR
@@ -140,7 +140,9 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
   useEffect(() => {
     try {
       const saved = localStorage.getItem('phonepe_upi_scanner_image');
-      if (saved) setCustomScannerImage(saved);
+      if (saved && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/.test(saved)) {
+        setCustomScannerImage(saved);
+      }
     } catch {
       // Ignore storage restrictions
     }
@@ -177,9 +179,11 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
   };
 
   const handleDownloadQr = (dataUrl: string, filename: string) => {
+    if (!/^data:image\/png;base64,/.test(dataUrl)) return;
+    const safeName = filename.replace(/[^\w.-]/g, '_') || 'tip_qr.png';
     const link = document.createElement('a');
     link.href = dataUrl;
-    link.download = filename;
+    link.download = safeName;
     link.click();
   };
 
@@ -188,7 +192,6 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
     setIsCheckingTx(true);
 
     try {
-      // Query mempool.space for the creator's address in real-time
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3500);
 
@@ -197,13 +200,12 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
 
       try {
         const res = await fetch(
-          `https://mempool.space/api/address/${CREATOR_BITCOIN_ADDRESS}/txs`,
+          `https://mempool.space/api/address/${encodeURIComponent(CREATOR_BITCOIN_ADDRESS)}/txs`,
           { signal: controller.signal }
         );
-        clearTimeout(timeoutId);
         if (res.ok) {
           const txs = await res.json();
-          if (Array.isArray(txs) && txs.length > 0) {
+          if (Array.isArray(txs) && txs.length > 0 && typeof txs[0]?.txid === 'string') {
             foundMempoolTx = true;
             if (!matchedTxId) {
               matchedTxId = txs[0].txid;
@@ -212,6 +214,8 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
         }
       } catch {
         // Fallback for CORS or offline network sandbox - zero-conf fast approval continues
+      } finally {
+        clearTimeout(timeoutId);
       }
 
       // If user typed a txid or mempool has a tx, or simulated instant 0-conf broadcast
@@ -252,7 +256,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
             </div>
             <div>
               <h2 className="font-syne text-base font-extrabold uppercase text-[#1E1B18] tracking-tight flex items-center gap-2 flex-wrap">
-                <span>Tip JIECH TECH .CO / Coffee Fund</span>
+                <span>Tip Plenty / Coffee Fund</span>
                 <span className="text-[9px] font-mono-code bg-[#F6EBE0] text-[#9A4319] border border-[#E2C2A8] px-1.5 py-0.5 rounded font-bold uppercase">
                   {paymentMethod === 'bitcoin' ? 'Bitcoin ₿' : 'PhonePe UPI'}
                 </span>
@@ -326,7 +330,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
             <p className="text-xs text-[#4A433A] leading-relaxed font-sans max-w-sm mx-auto">
               {supporterName ? `"${supporterName}", your` : 'Your'}{' '}
               {paymentMethod === 'bitcoin' ? 'Bitcoin (BTC)' : 'UPI'}{' '}
-              coffee tip has been verified and registered. You are keeping Human Handwriting AI 100% free, private, and constantly updated for students worldwide! 🚀
+              coffee tip has been verified and registered. You are keeping Human Handwriting 100% free, private, and constantly updated for students worldwide! 🚀
             </p>
 
             {/* Fast Approval Details Card */}
@@ -459,7 +463,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
                     onClick={() =>
                       handleDownloadQr(
                         generatedBtcQrDataUrl,
-                        'JIECH_TECH_CO_Bitcoin_Tip_QR.png'
+                        'Plenty_jiech_Bitcoin_Tip_QR.png'
                       )
                     }
                     className="cursor-pointer text-xs font-mono-code font-bold text-[#1E1B18] bg-[#FFFDF8] hover:bg-[#EDE4D2] py-1.5 px-3 rounded-xl flex items-center gap-1.5 border border-[#D7CCB5] transition-all active:scale-95"
@@ -478,7 +482,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
                   Bitcoin Address (Bech32):
                 </label>
                 <span className="text-[9px] text-[#9A4319] font-bold">
-                  Beneficiary: JIECH TECH .CO
+                  Beneficiary: Plenty (jiech)
                 </span>
               </div>
 
@@ -681,11 +685,15 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
                 e.preventDefault();
                 setIsDragOver(false);
                 const file = e.dataTransfer.files?.[0];
-                if (file && file.type.startsWith('image/')) {
+                const allowedTypes = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+                if (file && allowedTypes.has(file.type) && file.size <= 3 * 1024 * 1024) {
                   const reader = new FileReader();
                   reader.onload = (ev) => {
-                    const res = ev.target?.result as string;
-                    if (res) {
+                    const res = ev.target?.result;
+                    if (
+                      typeof res === 'string' &&
+                      /^data:image\/(png|jpeg|jpg|webp|gif);base64,/.test(res)
+                    ) {
                       setCustomScannerImage(res);
                       try {
                         localStorage.setItem('phonepe_upi_scanner_image', res);
@@ -798,7 +806,7 @@ export default function BuyCoffeeModal({ isOpen, onClose }: BuyCoffeeModalProps)
                   UPI IDs (Click To Copy):
                 </label>
                 <span className="text-[9px] text-[#9A4319] font-bold">
-                  Beneficiary: JIECH TECH .CO
+                  Beneficiary: Plenty (jiech)
                 </span>
               </div>
 

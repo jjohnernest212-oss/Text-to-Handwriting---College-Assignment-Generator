@@ -22,6 +22,12 @@ function BoundedBannerFrame({
   height,
   title,
 }: BoundedBannerFrameProps) {
+  const safeKey = /^[a-f0-9]{32}$/.test(adKey) ? adKey : '';
+  if (!safeKey) return null;
+
+  const safeW = Math.max(100, Math.min(1200, Math.round(width)));
+  const safeH = Math.max(40, Math.min(600, Math.round(height)));
+
   const srcDoc = `<!doctype html>
 <html>
   <head>
@@ -44,14 +50,14 @@ function BoundedBannerFrame({
   <body>
     <script>
       atOptions = {
-        'key' : '${adKey}',
+        'key' : '${safeKey}',
         'format' : 'iframe',
-        'height' : ${height},
-        'width' : ${width},
+        'height' : ${safeH},
+        'width' : ${safeW},
         'params' : {}
       };
     </script>
-    <script async="async" data-cfasync="false" src="https://bicea.org/22/${adKey}"></script>
+    <script async="async" data-cfasync="false" src="https://bicea.org/22/${safeKey}"></script>
   </body>
 </html>`;
 
@@ -59,14 +65,14 @@ function BoundedBannerFrame({
     <iframe
       title={title}
       srcDoc={srcDoc}
-      width={width}
-      height={height}
+      width={safeW}
+      height={safeH}
       scrolling="no"
       frameBorder={0}
-      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
+      sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms"
       referrerPolicy="no-referrer-when-downgrade"
       className="max-w-full border-0 overflow-hidden rounded-lg block mx-auto"
-      style={{ width: `${width}px`, height: `${height}px` }}
+      style={{ width: `${safeW}px`, height: `${safeH}px` }}
     />
   );
 }

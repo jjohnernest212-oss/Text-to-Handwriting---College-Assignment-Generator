@@ -224,8 +224,24 @@ export default function DiagramModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const allowedImageTypes = new Set([
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'image/gif',
+    ]);
+    if (!allowedImageTypes.has(file.type) || file.size > 5 * 1024 * 1024) {
+      e.target.value = '';
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (event) => {
+      const result = event.target?.result;
+      if (typeof result !== 'string' || !/^data:image\/(png|jpeg|webp|gif);base64,/.test(result)) {
+        return;
+      }
+
       const img = new Image();
       img.onload = () => {
         const canvas = canvasRef.current;
@@ -254,7 +270,7 @@ export default function DiagramModal({
         const snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
         setHistory((prev) => [...prev, snapshot]);
       };
-      img.src = event.target?.result as string;
+      img.src = result;
     };
     reader.readAsDataURL(file);
     e.target.value = '';

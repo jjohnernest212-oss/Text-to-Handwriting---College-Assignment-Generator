@@ -31,17 +31,17 @@ export default function Navbar({
   return (
     <header className="sticky top-0 z-40 border-b border-[#DDD2BC] bg-[#FFFDF8]/95 text-[#1E1B18]">
       <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
-        {/* Zone 1: Crisp Wordmark & Pen/Paper Logo */}
+        {/* Zone 1: Single Webapp Profile Pic Logo & Clean Wordmark */}
         <button
           type="button"
           onClick={() => handleLinkClick('home')}
-          className="cursor-pointer flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A4319] rounded-lg"
+          className="group cursor-pointer flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A4319] rounded-full pr-1"
         >
-          <span className="w-9 h-9 rounded-xl bg-[#FAF4E8] border border-[#DDD2BC] text-[#1E1B18] flex items-center justify-center shrink-0 shadow-xs">
-            <AppLogo size={24} variant="brand" />
+          <span className="w-10 h-10 rounded-full bg-gradient-to-br from-[#FFFDF8] to-[#F2E5CF] border border-[#D7CCB5] shadow-sm flex items-center justify-center shrink-0 overflow-hidden p-1">
+            <AppLogo size={32} variant="brand" />
           </span>
           <span className="text-base sm:text-[17px] font-bold tracking-tight text-[#1E1B18] whitespace-nowrap">
-            Human Handwriting AI
+            Human Handwriting
           </span>
         </button>
 

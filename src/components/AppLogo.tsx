@@ -4,28 +4,28 @@ interface AppLogoProps {
   className?: string;
   size?: number;
   variant?: 'monochrome' | 'brand' | 'sienna' | 'light';
+  animated?: boolean;
 }
 
 /**
- * Official Human Handwriting AI logo (transparent background fountain nib + paper mark).
+ * 3D anime fountain-pen & folded sheet logo — made by plenty.
  */
 export default function AppLogo({
   className = '',
-  size = 28,
-  variant = 'brand',
+  size = 34,
+  animated = true,
 }: AppLogoProps) {
-  const isLight = variant === 'light' || className.includes('text-white');
-
   return (
     <img
-      src="/brand-logo.png"
-      alt="Human Handwriting AI Logo"
+      src="/brand-logo-anime.png"
+      alt="Human Handwriting 3D logo made by plenty"
       width={size}
       height={size}
       draggable={false}
+      referrerPolicy="no-referrer"
       style={{ width: `${size}px`, height: `${size}px` }}
       className={`select-none shrink-0 object-contain ${
-        isLight ? 'invert' : ''
+        animated ? 'logo-3d-anime' : ''
       } ${className}`}
     />
   );

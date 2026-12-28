@@ -188,9 +188,9 @@ export default function FaqView({
           <div className="text-xs font-bold uppercase tracking-wider text-[#9A4319]">
             Community &amp; Support
           </div>
-          <h3 className="text-lg font-bold text-[#1E1B18]">Maintained openly by JIECH TECH .CO</h3>
+          <h3 className="text-lg font-bold text-[#1E1B18]">Built &amp; maintained by Plenty (jiech)</h3>
           <p className="text-xs leading-relaxed text-[#4A433A]">
-            Send feedback, report bugs, follow progress on GitHub, or tip JIECH TECH .CO a coffee via PhonePe UPI or Bitcoin.
+            Send feedback, report bugs, follow progress on GitHub, or tip Plenty a coffee via PhonePe UPI or Bitcoin.
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
@@ -206,7 +206,7 @@ export default function FaqView({
               className="cursor-pointer min-h-[38px] px-3.5 rounded-xl border border-[#E2C2A8] bg-[#F6EBE0] hover:bg-[#EDD9C5] text-[#8F3D15] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
               <Heart className="w-3.5 h-3.5 text-[#9A4319] fill-current" />
-              <span>Tip JIECH TECH .CO (UPI / BTC)</span>
+              <span>Tip Plenty (UPI / BTC)</span>
             </button>
           </div>
         </div>

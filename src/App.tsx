@@ -124,13 +124,32 @@ export default function App() {
     initialRoute.toolSlug
   );
 
+  const safeMergeRecord = <T extends Record<string, unknown>>(
+    defaults: T,
+    raw: unknown
+  ): T => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return defaults;
+    const next = { ...defaults } as Record<string, unknown>;
+    const source = raw as Record<string, unknown>;
+    for (const key of Object.keys(defaults)) {
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+      if (key in source && source[key] !== undefined) {
+        const expectedType = typeof defaults[key];
+        if (typeof source[key] === expectedType) {
+          next[key] = source[key];
+        }
+      }
+    }
+    return next as T;
+  };
+
   // Main editor states with automatic local draft restoration
   const [rawText, setRawText] = useState<string>(() => {
     try {
       const saved = localStorage.getItem('hh_ai_draft_v1');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (typeof parsed.rawText === 'string') return parsed.rawText;
+        if (parsed && typeof parsed.rawText === 'string') return parsed.rawText;
       }
     } catch {
       // Ignore storage failures
@@ -143,8 +162,8 @@ export default function App() {
       const saved = localStorage.getItem('hh_ai_draft_v1');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.settings && typeof parsed.settings === 'object') {
-          return { ...DEFAULT_PAGE_SETTINGS, ...parsed.settings };
+        if (parsed && typeof parsed.settings === 'object') {
+          return safeMergeRecord(DEFAULT_PAGE_SETTINGS as unknown as Record<string, unknown>, parsed.settings) as unknown as PageSettings;
         }
       }
     } catch {
@@ -157,8 +176,8 @@ export default function App() {
       const saved = localStorage.getItem('hh_ai_draft_v1');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.headerInfo && typeof parsed.headerInfo === 'object') {
-          return { ...DEFAULT_STUDENT_HEADER, ...parsed.headerInfo };
+        if (parsed && typeof parsed.headerInfo === 'object') {
+          return safeMergeRecord(DEFAULT_STUDENT_HEADER as unknown as Record<string, unknown>, parsed.headerInfo) as unknown as StudentHeaderInfo;
         }
       }
     } catch {
@@ -250,19 +269,19 @@ export default function App() {
   useEffect(() => {
     const ROUTE_SEO: Record<AppPage, { title: string; description: string }> = {
       home: {
-        title: 'Human Handwriting AI — Text to Realistic Handwriting PDF',
+        title: 'Human Handwriting — Text to Realistic Handwriting PDF',
         description:
-          'Convert typed text into realistic handwriting on lined, Cornell, or grid notebook paper. Free online tool with 19 scripts, margin guides, and A4 PDF export.',
+          'Turn typed notes into realistic handwriting on lined, Cornell, or grid notebook paper. Free browser tool made by Plenty with 19 scripts, margin guides, and A4 PDF export.',
       },
       editor: {
-        title: 'Handwriting Studio Editor — Convert Text to Handwritten PDF',
+        title: 'Handwriting Editor — Convert Text to Handwritten PDF',
         description:
           'Write or upload text, customize ink, font size, margin guides, and diagrams, and download print-ready multi-page handwritten PDFs in your browser.',
       },
       features: {
-        title: 'Features — 19 Scripts, 23 Papers & Local PDF Export | Human Handwriting AI',
+        title: 'Features — 19 Scripts, 23 Papers & Local PDF Export | Human Handwriting',
         description:
-          'Explore penmanship styles, procedural A4 rulings, margin alignment guides, diagram drawing, and browser-private PDF/PNG export.',
+          'Explore penmanship styles, custom A4 rulings, margin alignment guides, diagram drawing, and private browser PDF/PNG export.',
       },
       styles: {
         title: '19 Handwriting Styles Gallery — Preview Cursive & Print Scripts',
@@ -272,15 +291,15 @@ export default function App() {
       papers: {
         title: '23 Notebook Paper Templates — Ruled, Cornell, Grid & Cream Sheets',
         description:
-          'Preview college-ruled, French Seyes, Cornell notes, quad grid, and cream archival paper sheets calibrated for clean A4 export.',
+          'Preview college-ruled, French Seyes, Cornell notes, quad grid, and cream paper sheets calibrated for clean A4 export.',
       },
       tools: {
         title: 'Handwriting Tools & Workflows — Notes, Letters & Study Sheets',
         description:
-          'Launch specialized workflows for typed notes to handwriting, cursive scripts, study sheets, and formatted handwritten assignments.',
+          'Launch ready-made layouts for typed notes to handwriting, cursive scripts, study sheets, and formatted handwritten assignments.',
       },
       faq: {
-        title: 'FAQ & Privacy Guide — Human Handwriting AI',
+        title: 'FAQ & Privacy Guide — Human Handwriting',
         description:
           'Answers on browser-local privacy, open font licensing, custom font uploads, margin guides, and multi-page A4 PDF downloads.',
       },
@@ -291,7 +310,7 @@ export default function App() {
       const matchedTool = TOOLS_CATALOG.find((t) => t.slug === selectedToolSlug);
       if (matchedTool) {
         nextSeo = {
-          title: `${matchedTool.title} — Human Handwriting AI`,
+          title: `${matchedTool.title} — Human Handwriting`,
           description: matchedTool.description,
         };
       }
@@ -686,6 +705,16 @@ export default function App() {
       <Suspense fallback={null}>
         <Background3DScene />
       </Suspense>
+
+      {/* Subtle light visible signature watermark word behind the site */}
+      <div
+        aria-hidden="true"
+        className="jiech-bg-watermark fixed inset-0 z-[1] flex items-center justify-center px-6 overflow-hidden pointer-events-none select-none"
+      >
+        <span className="text-[clamp(2.75rem,8.5vw,6.25rem)] font-extrabold leading-none tracking-[0.16em] text-[#9A4319]/[0.055] whitespace-nowrap max-w-full text-center">
+          jiech
+        </span>
+      </div>
 
       <div className="relative z-10 flex-1 flex flex-col">
         {/* Keyboard Accessibility Skip Link */}

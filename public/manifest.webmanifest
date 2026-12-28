@@ -1,7 +1,7 @@
 {
-  "name": "Human Handwriting AI",
-  "short_name": "Handwriting AI",
-  "description": "Browser-private digital penmanship studio. Format typed notes into handwritten sheets across 19 scripts and 23 notebook rulings with A4 PDF export.",
+  "name": "Human Handwriting",
+  "short_name": "Handwriting",
+  "description": "Browser-private handwriting tool made by Plenty (jiech). Format typed notes into handwritten sheets across 19 scripts and 23 notebook rulings with A4 PDF export.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F5EEE0",

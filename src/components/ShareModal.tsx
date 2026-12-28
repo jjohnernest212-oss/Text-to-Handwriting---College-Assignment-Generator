@@ -28,7 +28,7 @@ export default function ShareModal({
       ? `${window.location.origin}${window.location.pathname}`
       : 'https://humanhandwritting.ai.studio';
 
-  const shareTitle = 'Human Handwriting AI — Turn Typed Notes Into Realistic Handwriting';
+  const shareTitle = 'Human Handwriting — Turn Typed Notes Into Realistic Handwriting';
   const shareText =
     'Turn typed notes, assignments, and study guides into realistic handwritten pages on lined, Cornell, or grid notebook paper—100% free & PDF exportable:';
 
@@ -80,7 +80,7 @@ export default function ShareModal({
           text: shareText,
           url: shareUrl,
         });
-        onNotify?.('Thanks for sharing Human Handwriting AI!', 'success');
+        onNotify?.('Thanks for sharing Human Handwriting!', 'success');
       } catch {
         // User cancelled native share sheet
       }
@@ -121,7 +121,7 @@ export default function ShareModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Share Human Handwriting AI"
+      aria-label="Share Human Handwriting"
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1B18]/45 p-3 sm:p-4 overflow-y-auto"
     >
       <div className="bg-[#FFFDF8] text-[#1E1B18] border border-[#DDD2BC] rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl my-6">

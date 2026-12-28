@@ -570,13 +570,13 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
 export const GENERAL_FAQS: { category: string; q: string; a: string }[] = [
   {
     category: 'Privacy & Data',
-    q: 'Does Human Handwriting AI store my text or documents on a server?',
+    q: 'Does Human Handwriting store my text or documents on a server?',
     a: 'No. Everything runs 100% locally in your browser using HTML5 Canvas and jsPDF. Your typed notes, uploaded .txt/.md files, custom fonts, and exported PDFs never leave your device.',
   },
   {
     category: 'Free & Tipping',
-    q: 'Is Human Handwriting AI really free to print and export?',
-    a: 'Yes. Every built-in SIL-licensed handwriting script, all 23 procedural paper rulings, margin guides, and high-DPI PDF/PNG exports are free with no paywalls or account wall. Happy users can optionally tip JIECH TECH .CO a coffee via UPI or Bitcoin.',
+    q: 'Is Human Handwriting really free to print and export?',
+    a: 'Yes. All 19 open handwriting fonts, 23 notebook paper rulings, margin guides, and high-DPI PDF/PNG exports are free with no paywalls or account wall. Happy users can optionally tip Plenty (jiech) a coffee via UPI or Bitcoin.',
   },
   {
     category: 'Handwriting & Fonts',

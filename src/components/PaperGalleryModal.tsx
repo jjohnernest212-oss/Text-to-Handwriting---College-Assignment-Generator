@@ -121,7 +121,7 @@ export default function PaperGalleryModal({
                 </span>
               </div>
               <p className={`font-mono-code text-[10px] sm:text-[11px] tracking-wider ${isLight ? 'text-[#6E655A]' : 'text-slate-400'}`}>
-                School notebooks, aesthetic study journals &amp; procedural book pages
+                School notebooks, study journals &amp; classic book pages
               </p>
             </div>
           </div>

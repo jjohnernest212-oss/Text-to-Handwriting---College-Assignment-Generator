@@ -25,7 +25,7 @@ export default function FeaturesView({ onNavigate }: FeaturesViewProps) {
           Built to make digital text look like real handwritten pages.
         </h1>
         <p className="text-base leading-relaxed text-[#4A433A]">
-          Explore every capability available in Human Handwriting AI today. Proposed features under active planning are labeled clearly so you always know what works right now.
+          Here is everything working in Human Handwriting today. Planned ideas are clearly labeled so you always know what you can use right now.
         </p>
 
         <div className="pt-2 flex flex-wrap items-center gap-2">

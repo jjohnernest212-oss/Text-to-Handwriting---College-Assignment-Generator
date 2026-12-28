@@ -241,7 +241,7 @@ export default function StudentTestimonials({
                 className="cursor-pointer px-3.5 py-2 rounded-xl text-xs font-mono-code font-semibold bg-[#A84B1C] hover:bg-[#8F3D15] text-[#FFFDF8] flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
               >
                 <Heart className="w-3.5 h-3.5 fill-current" />
-                <span>Tip JIECH TECH .CO (UPI / BTC)</span>
+                <span>Tip Plenty (UPI / BTC)</span>
               </button>
             )}
           </div>
@@ -315,7 +315,7 @@ export default function StudentTestimonials({
             }`}
           >
             <div className={`font-bold text-sm mb-1 flex items-center gap-1 ${isLight ? 'text-[#A84B1C]' : 'text-amber-300'}`}>
-              <span>☕ JIECH TECH .CO</span>
+              <span>☕ Plenty · jiech</span>
             </div>
             <div className={`font-syne text-lg font-bold ${isLight ? 'text-[#1E2430]' : 'text-white'}`}>
               By a Student

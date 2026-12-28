@@ -1,5 +1,4 @@
-import { X, Code2, Lightbulb, CheckCircle2, Heart, Sparkles, BookOpen, Clock, AlertTriangle } from 'lucide-react';
-import AppLogo from './AppLogo';
+import { X, Code2, Lightbulb, CheckCircle2, Heart, Sparkles, BookOpen, Clock, AlertTriangle, PenTool } from 'lucide-react';
 
 interface HowItWorksModalProps {
   isOpen: boolean;
@@ -15,25 +14,22 @@ export default function HowItWorksModal({ isOpen, onClose }: HowItWorksModalProp
         {/* Header */}
         <div className="px-5 sm:px-6 py-4 border-b border-[#EAE0CD] flex items-center justify-between bg-[#FAF4E8] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFFDF8] border border-[#D7CCB5] text-[#9A4319] flex items-center justify-center p-1.5 shrink-0 shadow-xs">
-              <AppLogo size={24} />
+            <div className="w-10 h-10 rounded-xl bg-[#F6EBE0] border border-[#E2C2A8] text-[#9A4319] flex items-center justify-center shrink-0">
+              <PenTool className="w-5 h-5" />
             </div>
             <div>
               <h2 className="font-syne text-base sm:text-lg font-extrabold tracking-tight text-[#1E1B18] flex items-center gap-2 flex-wrap">
-                <span>How Human Handwriting AI Started</span>
-                <span className="bg-[#F6EBE0] text-[#9A4319] border border-[#E2C2A8] text-[10px] font-mono-code px-2 py-0.5 rounded uppercase">
-                  Origin Story
-                </span>
+                <span>Why I Built This</span>
               </h2>
-              <p className="font-mono-code text-[10px] sm:text-[11px] text-[#9A4319] tracking-wider uppercase">
-                Built to turn digital drafts into neat notebook sheets
+              <p className="text-xs text-[#9A4319]">
+                Human Handwriting · made by plenty
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close origin story modal"
+            aria-label="Close guide modal"
             className="cursor-pointer p-1.5 rounded-lg text-[#6E655A] hover:text-[#1E1B18] hover:bg-[#EDE4D2] transition-colors"
           >
             <X className="w-5 h-5" />
@@ -78,7 +74,7 @@ export default function HowItWorksModal({ isOpen, onClose }: HowItWorksModalProp
               <div className="bg-[#FFFDF8] border border-emerald-300 rounded-lg p-3">
                 <div className="flex items-center gap-1.5 text-emerald-700 text-xs font-mono-code font-bold uppercase mb-1">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Human Handwriting AI</span>
+                  <span>Human Handwriting</span>
                 </div>
                 <ul className="text-[11px] text-[#4A433A] space-y-1 list-disc list-inside">
                   <li>Paste text or import PDF/DOCX/TXT locally</li>
@@ -90,17 +86,17 @@ export default function HowItWorksModal({ isOpen, onClose }: HowItWorksModalProp
             </div>
 
             <blockquote className="my-3 pl-3.5 border-l-2 border-[#9A4319] py-1.5 bg-[#FFFDF8] rounded-r text-[#1E1B18] font-mono-code text-xs leading-relaxed">
-              &ldquo;With browser-native typography, synchronized ruling geometry, and client-side PDF rendering, anyone can turn clean notes into legible handwritten pages in seconds—free and private.&rdquo;
+              &ldquo;I just wanted a clean, private tool that turns typed notes into readable handwritten pages—straight in the browser, free for students.&rdquo;
             </blockquote>
 
             {/* Creator GitHub Profile Box */}
             <div className="mt-3 pt-3 border-t border-[#EAE0CD] flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-[#9A4319] flex items-center justify-center text-[#FFFDF8] text-[10px] font-bold">
-                  J
+                  P
                 </div>
                 <span className="text-xs font-mono-code text-[#4A433A]">
-                  Architected by <strong className="text-[#1E1B18]">JIECH TECH .CO (@jjohnernest212-oss)</strong>
+                  Made by <strong className="text-[#1E1B18]">Plenty · jiech</strong>
                 </span>
               </div>
 
@@ -232,7 +228,7 @@ line-height: 28px;`}
 
         {/* Footer */}
         <div className="px-5 sm:px-6 py-3 border-t border-[#EAE0CD] bg-[#FAF4E8] flex items-center justify-between font-mono-code shrink-0">
-          <span className="text-[11px] text-[#6E655A]">Human Handwriting AI // Origin Story</span>
+          <span className="text-[11px] text-[#6E655A]">Human Handwriting · Made by Plenty (jiech)</span>
           <button
             type="button"
             onClick={onClose}

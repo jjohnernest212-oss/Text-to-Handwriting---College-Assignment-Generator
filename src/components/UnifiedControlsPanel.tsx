@@ -283,6 +283,17 @@ export default function UnifiedControlsPanel({
   };
 
   const handleProcessFile = (file: File) => {
+    const allowedTextExt = new Set(['txt', 'md', 'markdown', 'text', 'rtf', 'json', 'csv']);
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    if (!allowedTextExt.has(ext)) {
+      onNotify?.('Unsupported file type. Upload a .txt, .md, .csv, .rtf, or .json document.', 'error');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      onNotify?.('Text file is too large (max 2 MB).', 'error');
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (event) => {
       const content = event.target?.result;
@@ -698,6 +709,117 @@ export default function UnifiedControlsPanel({
                 <span>Custom</span>
               </label>
             </div>
+
+            {/* Optional Realistic Ink Bleed & Feathering Toggle (right inside Ink Color settings) */}
+            <div className="mt-3 space-y-2">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(settings.inkBleed)}
+                onClick={() =>
+                  onUpdateSettings({
+                    inkBleed: !settings.inkBleed,
+                    inkBleedIntensity: settings.inkBleedIntensity || 2,
+                  })
+                }
+                className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                  settings.inkBleed
+                    ? isLight
+                      ? 'bg-[#F6EBE0] border-[#E2C2A8]'
+                      : 'bg-sky-500/20 border-sky-400/50'
+                    : isLight
+                    ? 'bg-[#FAF4E8] hover:bg-[#F3E9D6] border-[#D7CCB5]'
+                    : 'bg-[#070D1A] hover:bg-[#121D35] border-sky-300/20'
+                }`}
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <Droplets
+                    className="w-4 h-4 shrink-0 mt-0.5 transition-all"
+                    style={{
+                      color: settings.inkBleed ? settings.inkColor : isLight ? '#9A4319' : '#38bdf8',
+                      filter: settings.inkBleed
+                        ? `drop-shadow(0 0 ${(settings.inkBleedIntensity || 2) * 1.5}px ${settings.inkColor})`
+                        : undefined,
+                    }}
+                  />
+                  <div className="min-w-0">
+                    <div className={`text-xs font-semibold ${isLight ? 'text-[#1E1B18]' : 'text-white'}`}>
+                      Ink Bleed &amp; Feathering
+                    </div>
+                    <div
+                      className={`text-[11px] leading-snug ${
+                        isLight ? 'text-[#6E655A]' : 'text-slate-400'
+                      }`}
+                    >
+                      Soft capillary spread along paper fibers for authentic fountain pen ink
+                    </div>
+                  </div>
+                </div>
+
+                <span
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                    settings.inkBleed
+                      ? isLight
+                        ? 'bg-[#9A4319]'
+                        : 'bg-sky-400'
+                      : isLight
+                      ? 'bg-[#D7CCB5]'
+                      : 'bg-slate-700'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                      settings.inkBleed ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </span>
+              </button>
+
+              {settings.inkBleed && (
+                <div
+                  className={`px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-[11px] ${
+                    isLight
+                      ? 'bg-[#FAF4E8] border-[#EAE0CD] text-[#4A433A]'
+                      : 'bg-[#070D1A] border-sky-300/15 text-slate-300'
+                  }`}
+                >
+                  <span className="font-semibold whitespace-nowrap">Feathering:</span>
+                  <div className="flex items-center gap-1">
+                    {[
+                      { level: 1, label: 'Subtle' },
+                      { level: 2, label: 'Natural' },
+                      { level: 3, label: 'Heavy' },
+                    ].map((opt) => {
+                      const active = (settings.inkBleedIntensity || 2) === opt.level;
+                      return (
+                        <button
+                          key={opt.level}
+                          type="button"
+                          onClick={() =>
+                            onUpdateSettings({
+                              inkBleed: true,
+                              inkBleedIntensity: opt.level,
+                            })
+                          }
+                          aria-pressed={active}
+                          className={`cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                            active
+                              ? isLight
+                                ? 'bg-[#9A4319] text-[#FFFDF8]'
+                                : 'bg-sky-500 text-slate-950 font-bold'
+                              : isLight
+                              ? 'bg-[#FFFDF8] border border-[#D7CCB5] text-[#4A433A] hover:text-[#1E1B18]'
+                              : 'bg-[#0E172B] border border-sky-300/20 text-slate-300 hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Notebook Paper Type */}
@@ -874,109 +996,6 @@ export default function UnifiedControlsPanel({
                 />
               </span>
             </button>
-
-            {/* OPTIONAL REALISTIC INK BLEED / FEATHERING TOGGLE */}
-            <div className="pt-2.5 space-y-2">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={Boolean(settings.inkBleed)}
-                onClick={() =>
-                  onUpdateSettings({
-                    inkBleed: !settings.inkBleed,
-                    inkBleedIntensity: settings.inkBleedIntensity || 2,
-                  })
-                }
-                className={`w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                  settings.inkBleed
-                    ? isLight
-                      ? 'bg-[#F6EBE0] border-[#E2C2A8]'
-                      : 'bg-sky-500/20 border-sky-400/50'
-                    : isLight
-                    ? 'bg-[#FAF4E8] hover:bg-[#F3E9D6] border-[#D7CCB5]'
-                    : 'bg-[#070D1A] hover:bg-[#121D35] border-sky-300/20'
-                }`}
-              >
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <Droplets className={`w-4 h-4 shrink-0 mt-0.5 ${isLight ? 'text-[#9A4319]' : 'text-sky-400'}`} />
-                  <div className="min-w-0">
-                    <div className={`text-xs font-semibold ${isLight ? 'text-[#1E1B18]' : 'text-white'}`}>
-                      Ink Bleed &amp; Feathering
-                    </div>
-                    <div
-                      className={`text-[11px] leading-snug ${
-                        isLight ? 'text-[#6E655A]' : 'text-slate-400'
-                      }`}
-                    >
-                      Soft capillary spread along paper fibers for fountain &amp; gel ink realism
-                    </div>
-                  </div>
-                </div>
-
-                <span
-                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                    settings.inkBleed
-                      ? isLight
-                        ? 'bg-[#9A4319]'
-                        : 'bg-sky-400'
-                      : isLight
-                      ? 'bg-[#D7CCB5]'
-                      : 'bg-slate-700'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
-                      settings.inkBleed ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </span>
-              </button>
-
-              {settings.inkBleed && (
-                <div
-                  className={`px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-[11px] ${
-                    isLight
-                      ? 'bg-[#FAF4E8] border-[#EAE0CD] text-[#4A433A]'
-                      : 'bg-[#070D1A] border-sky-300/15 text-slate-300'
-                  }`}
-                >
-                  <span className="font-semibold whitespace-nowrap">Feathering:</span>
-                  <div className="flex items-center gap-1">
-                    {[
-                      { level: 1, label: 'Subtle' },
-                      { level: 2, label: 'Natural' },
-                      { level: 3, label: 'Heavy' },
-                    ].map((opt) => {
-                      const active = (settings.inkBleedIntensity || 2) === opt.level;
-                      return (
-                        <button
-                          key={opt.level}
-                          type="button"
-                          onClick={() =>
-                            onUpdateSettings({
-                              inkBleed: true,
-                              inkBleedIntensity: opt.level,
-                            })
-                          }
-                          aria-pressed={active}
-                          className={`cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
-                            active
-                              ? isLight
-                                ? 'bg-[#9A4319] text-[#FFFDF8]'
-                                : 'bg-sky-500 text-slate-950 font-bold'
-                              : isLight
-                              ? 'bg-[#FFFDF8] border border-[#D7CCB5] text-[#4A433A] hover:text-[#1E1B18]'
-                              : 'bg-[#0E172B] border border-sky-300/20 text-slate-300 hover:text-white'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
         </section>
 

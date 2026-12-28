@@ -66,14 +66,15 @@ export default function PolicyModal({
     }
 
     try {
-      const existing = JSON.parse(
+      const parsed = JSON.parse(
         localStorage.getItem('hh_ai_support_notes') || '[]'
       );
+      const existing = Array.isArray(parsed) ? parsed : [];
       existing.unshift({
-        name: name.trim(),
-        email: trimmedEmail,
-        topic,
-        message: message.trim(),
+        name: name.trim().slice(0, 80),
+        email: trimmedEmail.slice(0, 120),
+        topic: topic.slice(0, 80),
+        message: message.trim().slice(0, 1000),
         createdAt: new Date().toISOString(),
       });
       localStorage.setItem(
@@ -132,14 +133,14 @@ export default function PolicyModal({
             </div>
             <div>
               <h3 className="text-base font-bold tracking-tight text-[#1E1B18]">
-                {activeTab === 'about' && 'About Human Handwriting AI'}
+                {activeTab === 'about' && 'About Human Handwriting'}
                 {activeTab === 'privacy' && 'Privacy & Browser Data Policy'}
                 {activeTab === 'terms' && 'Terms of Service'}
                 {activeTab === 'copyright' && 'Copyright, Licensing & Font Credits'}
                 {activeTab === 'contact' && 'Contact & Feedback'}
               </h3>
               <p className="text-xs text-[#6E655A]">
-                Human Handwriting AI · Transparent Documentation
+                Human Handwriting · Made by Plenty (jiech)
               </p>
             </div>
           </div>
@@ -179,31 +180,31 @@ export default function PolicyModal({
               <div className="bg-[#F6EBE0] border border-[#E2C2A8] rounded-xl p-3.5 flex items-start gap-2.5 text-[#7D3411] text-xs">
                 <Info className="w-4 h-4 text-[#9A4319] shrink-0 mt-0.5" />
                 <span>
-                  <strong>Human Handwriting AI:</strong> A free, browser-first digital penmanship studio built by <strong>JIECH TECH .CO</strong> to turn typed drafts, study outlines, and plain text into realistic handwritten sheets without accounts or paywalls.
+                  <strong>Human Handwriting:</strong> A clean, hand-coded browser tool made by <strong>Plenty (jiech)</strong> to turn typed notes, study outlines, and plain text into realistic handwritten sheets—no accounts, no paywalls.
                 </span>
               </div>
 
               <div className="space-y-1.5">
                 <h4 className="font-bold text-[#1E1B18] text-sm">
-                  What This Studio Offers
+                  What You Can Do Here
                 </h4>
                 <p className="text-xs text-[#4A433A]">
-                  Choose from 19 open handwriting scripts (or upload custom .ttf/.otf/.woff files), pair them with 23 notebook, Cornell, grid, or vintage papers, sketch diagrams directly on pages, toggle Margin Guides for alignment, and export clean multi-page PDFs or PNG images.
+                  Pick from 19 open handwriting fonts (or upload your own .ttf/.otf/.woff files), pair them with 23 notebook, Cornell, grid, or cream papers, sketch diagrams directly on pages, toggle margin guides for alignment, and export multi-page PDFs or PNG images.
                 </p>
               </div>
 
               <div className="space-y-1.5">
                 <h4 className="font-bold text-[#1E1B18] text-sm">
-                  Built for Privacy, Speed &amp; Accessibility
+                  Private, Fast &amp; Honest
                 </h4>
                 <p className="text-xs text-[#4A433A]">
-                  Every line of text, custom font upload, and diagram is processed locally inside your own browser tab. No sign-ups, watermarks, or usage meters block your exports. Voluntary coffee tips and non-intrusive ads keep hosting sustainable for everyone.
+                  Every line of text, custom font upload, and diagram stays inside your own browser tab. No sign-ups, watermarks, or usage meters block your exports. Optional coffee tips and quiet inline ads keep hosting running for everyone.
                 </p>
               </div>
 
               <div className="pt-2 border-t border-[#EAE0CD] flex items-center justify-between flex-wrap gap-2 text-xs">
                 <span className="text-[#6E655A]">
-                  Maintained by <strong className="text-[#1E1B18]">JIECH TECH .CO (@jjohnernest212-oss)</strong>
+                  Made by <strong className="text-[#1E1B18]">Plenty · jiech</strong>
                 </span>
                 <a
                   href="https://github.com/jjohnernest212-oss"
@@ -272,7 +273,7 @@ export default function PolicyModal({
               <div className="bg-[#FAF4E8] border border-[#DDD2BC] rounded-xl p-3.5 flex items-start gap-2.5 text-[#1E1B18] text-xs">
                 <CheckCircle2 className="w-4 h-4 text-[#9A4319] shrink-0 mt-0.5" />
                 <span>
-                  <strong>Free Personal &amp; Study Utility:</strong> Human Handwriting AI is provided free of charge for note drafting, personal study sheets, letters, and print formatting.
+                  <strong>Free Personal &amp; Study Utility:</strong> Human Handwriting is provided free of charge for note drafting, personal study sheets, letters, and print formatting.
                 </span>
               </div>
 
@@ -297,7 +298,7 @@ export default function PolicyModal({
               <div className="bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex items-start gap-2.5 text-amber-950 text-xs">
                 <Scale className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Original Assets &amp; Open Font Licenses:</strong> Every paper ruling, interface component, logo mark, and copy line in Human Handwriting AI is independently created or backed by permissive open font licenses.
+                  <strong>Original Assets &amp; Open Font Licenses:</strong> Every paper ruling, interface component, logo mark, and line of copy in Human Handwriting is created directly or backed by open font licenses.
                 </span>
               </div>
 
@@ -312,10 +313,10 @@ export default function PolicyModal({
 
               <div className="space-y-1.5">
                 <h4 className="font-bold text-[#1E1B18] text-sm">
-                  2. Procedural Notebook Papers (No Scraped Stock Assets)
+                  2. Hand-Coded Notebook Papers (No Stock Images)
                 </h4>
                 <p className="text-xs text-[#4A433A]">
-                  All 23 notebook rulings (college-ruled, Cornell notes, French Séyès, quad grid, spiral binding, and vintage cream textures) are rendered cleanly via CSS gradients and inline SVG patterns rather than external watermarked stock images.
+                  All 23 notebook rulings (college-ruled, Cornell notes, French Séyès, quad grid, spiral binding, and vintage cream textures) are drawn cleanly with CSS gradients and inline SVG patterns rather than external stock images.
                 </p>
               </div>
 
@@ -324,7 +325,7 @@ export default function PolicyModal({
                   3. Copyright Inquiries &amp; DMCA Contact
                 </h4>
                 <p className="text-xs text-[#4A433A]">
-                  If you believe any content or attribution needs correction, please switch to the Contact tab or reach JIECH TECH .CO via GitHub (@jjohnernest212-oss) for prompt review and resolution.
+                  If you believe any content or attribution needs correction, please switch to the Contact tab or reach Plenty on GitHub for prompt review and resolution.
                 </p>
               </div>
             </>
@@ -346,7 +347,7 @@ export default function PolicyModal({
                       rel="noopener noreferrer"
                       className="font-bold underline text-emerald-700"
                     >
-                      GitHub (@jjohnernest212-oss) ↗
+                      Plenty on GitHub ↗
                     </a>
                     .
                   </p>
@@ -417,7 +418,7 @@ export default function PolicyModal({
                       rows={3}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Describe how we can improve Human Handwriting AI..."
+                      placeholder="Tell us how we can make Human Handwriting better..."
                       className="w-full px-3 py-2 rounded-lg border border-[#D7CCB5] bg-[#FAF4E8] focus:border-[#9A4319] text-xs text-[#1E1B18] placeholder:text-[#6E655A] outline-hidden resize-none"
                     />
                   </div>
@@ -429,7 +430,7 @@ export default function PolicyModal({
                       rel="noopener noreferrer"
                       className="text-xs font-semibold text-[#9A4319] hover:underline"
                     >
-                      Or message on GitHub (@jjohnernest212-oss) ↗
+                      Or message Plenty on GitHub ↗
                     </a>
                     <button
                       type="submit"
@@ -447,7 +448,7 @@ export default function PolicyModal({
 
         {/* Footer */}
         <div className="px-5 py-3 border-t border-[#EAE0CD] bg-[#FAF4E8] flex items-center justify-between text-xs text-[#6E655A]">
-          <span>&copy; 2026 Human Handwriting AI · JIECH TECH .CO</span>
+          <span>&copy; 2026 Human Handwriting · Made by Plenty · jiech</span>
           <button
             type="button"
             onClick={onClose}

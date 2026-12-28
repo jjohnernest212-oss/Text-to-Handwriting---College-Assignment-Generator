@@ -83,13 +83,13 @@ export default function HomeView({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 sm:pt-12 sm:pb-18">
           {/* Unboxed Studio Intro Line */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#5C5347] mb-7 sm:mb-9">
-            <span className="font-semibold text-[#9A4319]">Human Handwriting AI</span>
+            <span className="font-semibold text-[#9A4319]">Human Handwriting</span>
             <span aria-hidden="true" className="text-[#A89B87]">·</span>
-            <span>Digital Penmanship Studio</span>
+            <span>Made by Plenty</span>
             <span aria-hidden="true" className="text-[#A89B87]">·</span>
             <span>19 Scripts &amp; 23 Paper Rulings</span>
             <span aria-hidden="true" className="text-[#A89B87]">·</span>
-            <span>100% Free &amp; Browser-Private</span>
+            <span>Free &amp; Browser-Private</span>
           </div>
 
           {/* Balanced Architectural 2-Column Hero */}
@@ -149,7 +149,7 @@ export default function HomeView({
                   className="cursor-pointer font-semibold text-[#9A4319] hover:underline inline-flex items-center gap-1"
                 >
                   <Coffee className="w-3.5 h-3.5" />
-                  <span>Tip JIECH TECH .CO</span>
+                  <span>Tip Plenty</span>
                 </button>
                 {onOpenShare && (
                   <>
@@ -695,7 +695,7 @@ Topic: Binary Search Tree Traversal
               Enjoying the smooth workflow and fast exports?
             </h2>
             <p className="text-sm sm:text-base text-[#4A433A] leading-relaxed">
-              Human Handwriting AI is 100% free with unlimited pages and no subscriptions. If this tool saved you hours tonight, you can optionally tip JIECH TECH .CO a coffee via UPI (India) or Bitcoin.
+              Human Handwriting is 100% free with unlimited pages and no subscriptions. If this tool saved you hours tonight, you can optionally tip Plenty (jiech) a coffee via UPI (India) or Bitcoin.
             </p>
           </div>
 
@@ -715,7 +715,7 @@ Topic: Binary Search Tree Traversal
               className="cursor-pointer min-h-[46px] px-5 py-3 rounded-xl border border-[#E2C2A8] bg-[#F6EBE0] hover:bg-[#EDD9C5] text-[#8F3D15] text-sm font-semibold inline-flex items-center gap-2 transition-colors"
             >
               <Heart className="w-4 h-4 text-[#9A4319] fill-current" />
-              <span>Tip / Buy JIECH TECH .CO a Coffee</span>
+              <span>Tip / Buy Plenty a Coffee</span>
             </button>
           </div>
         </div>
