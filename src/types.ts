@@ -25,6 +25,8 @@ export type PaperType =
 
 export type PaperEffect = 'none' | 'subtle-shadow' | 'mobile-scan' | 'desk-light';
 
+export type PaperTexture = 'clean-white' | 'vintage-parchment' | 'kraft-paper';
+
 export interface HandwritingFont {
   id: string;
   name: string;
@@ -91,6 +93,7 @@ export interface PageSettings {
   inkBlotSeed: number; // randomizer seed for blot placement
   inkBleed?: boolean; // optional realistic capillary ink bleed / feathering along paper fibers
   inkBleedIntensity?: number; // 1 (Subtle) to 3 (Heavy)
+  paperTexture?: PaperTexture; // surface background texture overlay for the sheet
 }
 
 export interface AssignmentPreset {

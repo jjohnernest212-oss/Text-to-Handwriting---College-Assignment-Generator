@@ -19,7 +19,7 @@ import {
 import InkBlotsOverlay from './InkBlotsOverlay';
 import PenStrokeJitterCanvas from './PenStrokeJitterCanvas';
 import { getLinesPerPage, getCharsPerLine, formatTextToPaperLines } from '../utils/paginationUtils';
-import { getPaperBackgroundStyle } from '../utils/paperStyles';
+import { getPaperBackgroundStyle, getPaperTextureOverlayStyle } from '../utils/paperStyles';
 
 // Deterministic PRNG matching exportUtils so live preview and exported PDF/PNG share identical organic variation
 function mulberry32(seed: number): () => number {
@@ -546,9 +546,29 @@ export default function PaperPreview({
             style={{
               width: '794px', // Standard 96 DPI A4 dimension (210mm)
               height: '1123px', // Standard 96 DPI A4 dimension (297mm)
-              ...getPaperBackgroundStyle(settings.paperType, settings.lineHeight, settings.topMargin),
+              ...getPaperBackgroundStyle(
+                settings.paperType,
+                settings.lineHeight,
+                settings.topMargin,
+                settings.paperTexture
+              ),
             }}
           >
+            {/* Optional Paper Surface Texture Overlay (Aged Vintage Parchment / Recycled Kraft Paper) */}
+            {(() => {
+              const textureOverlay = getPaperTextureOverlayStyle(
+                settings.paperType,
+                settings.paperTexture
+              );
+              if (!textureOverlay) return null;
+              return (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none z-[1]"
+                  style={textureOverlay}
+                />
+              );
+            })()}
             {/* Optional Realistic Capillary Ink Bleed & Fiber Feathering SVG Filter */}
             {bleedEnabled && (
               <svg

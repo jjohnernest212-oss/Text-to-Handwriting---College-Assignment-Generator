@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useRef, useMemo, useEffect, useCallback, lazy, Suspense } from 'react';
+import { Component, useState, useRef, useMemo, useEffect, useCallback, lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomeView from './components/views/HomeView';
@@ -13,22 +13,67 @@ import type { ExportProgress } from './utils/exportUtils';
 import type { PolicyTab } from './components/PolicyModal';
 import { PAPER_DEFINITIONS_MAP } from './utils/paperStyles';
 
+function retryImport<T>(loader: () => Promise<T>, delayMs = 300): Promise<T> {
+  return loader().catch(
+    () =>
+      new Promise<T>((resolve, reject) => {
+        setTimeout(() => {
+          loader().then(resolve, reject);
+        }, delayMs);
+      })
+  );
+}
+
+function retryLazy<T extends ComponentType<any>>(
+  loader: () => Promise<{ default: T }>
+) {
+  return lazy(() => retryImport(loader));
+}
+
+const EmptyBackground: ComponentType = () => null;
+
+// Decorative 3D background degrades silently if WebGL/module fetch fails
+const Background3DScene = lazy<ComponentType>(() =>
+  retryImport(() => import('./components/Background3DScene')).catch(() => ({
+    default: EmptyBackground,
+  }))
+);
+
+class BackgroundErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.warn('3D background disabled after error:', error);
+  }
+
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
 // Lazy-loaded heavy modules & secondary routes for fast initial paint
-const Background3DScene = lazy(() => import('./components/Background3DScene'));
-const FeaturesView = lazy(() => import('./components/views/FeaturesView'));
-const StylesGalleryView = lazy(() => import('./components/views/StylesGalleryView'));
-const PaperTemplatesView = lazy(() => import('./components/views/PaperTemplatesView'));
-const ToolsView = lazy(() => import('./components/views/ToolsView'));
-const FaqView = lazy(() => import('./components/views/FaqView'));
-const PaperPreview = lazy(() => import('./components/PaperPreview'));
-const UnifiedControlsPanel = lazy(() => import('./components/UnifiedControlsPanel'));
-const DiagramModal = lazy(() => import('./components/DiagramModal'));
-const HowItWorksModal = lazy(() => import('./components/HowItWorksModal'));
-const BuyCoffeeModal = lazy(() => import('./components/BuyCoffeeModal'));
-const ExportModal = lazy(() => import('./components/ExportModal'));
-const PolicyModal = lazy(() => import('./components/PolicyModal'));
-const PaperGalleryModal = lazy(() => import('./components/PaperGalleryModal'));
-const ShareModal = lazy(() => import('./components/ShareModal'));
+const FeaturesView = retryLazy(() => import('./components/views/FeaturesView'));
+const StylesGalleryView = retryLazy(() => import('./components/views/StylesGalleryView'));
+const PaperTemplatesView = retryLazy(() => import('./components/views/PaperTemplatesView'));
+const ToolsView = retryLazy(() => import('./components/views/ToolsView'));
+const FaqView = retryLazy(() => import('./components/views/FaqView'));
+const PaperPreview = retryLazy(() => import('./components/PaperPreview'));
+const UnifiedControlsPanel = retryLazy(() => import('./components/UnifiedControlsPanel'));
+const DiagramModal = retryLazy(() => import('./components/DiagramModal'));
+const HowItWorksModal = retryLazy(() => import('./components/HowItWorksModal'));
+const BuyCoffeeModal = retryLazy(() => import('./components/BuyCoffeeModal'));
+const ExportModal = retryLazy(() => import('./components/ExportModal'));
+const PolicyModal = retryLazy(() => import('./components/PolicyModal'));
+const PaperGalleryModal = retryLazy(() => import('./components/PaperGalleryModal'));
+const ShareModal = retryLazy(() => import('./components/ShareModal'));
 import { TOOLS_CATALOG, ToolDefinition } from './data/platformContent';
 
 import {
@@ -460,9 +505,16 @@ export default function App() {
     switchToEditor = false
   ) => {
     const def = PAPER_DEFINITIONS_MAP[newPaperId];
+    const autoTexture =
+      newPaperId === 'vintage' || newPaperId === 'parchment'
+        ? 'vintage-parchment'
+        : newPaperId === 'kraft-recycled'
+        ? 'kraft-paper'
+        : undefined;
     setSettings((prev) => ({
       ...prev,
       paperType: newPaperId,
+      ...(autoTexture ? { paperTexture: autoTexture } : {}),
       ...(def
         ? {
             marginLineColor: def.marginColor,
@@ -505,11 +557,18 @@ export default function App() {
   const handleApplyPreset = (preset: AssignmentPreset) => {
     setRawText(preset.content);
     setCurrentPageIndex(0);
+    const presetTexture =
+      preset.recommendedPaper === 'vintage' || preset.recommendedPaper === 'parchment'
+        ? 'vintage-parchment'
+        : preset.recommendedPaper === 'kraft-recycled'
+        ? 'kraft-paper'
+        : 'clean-white';
     setSettings((prev) => ({
       ...prev,
       fontId: preset.recommendedFont,
       inkColor: preset.recommendedInk,
       paperType: preset.recommendedPaper,
+      paperTexture: presetTexture,
     }));
     setHeaderInfo((prev) => ({
       ...prev,
@@ -701,17 +760,19 @@ export default function App() {
         currentPage === 'editor' ? 'pb-16 lg:pb-0' : ''
       }`}
     >
-      {/* Animated Catchy 3D Background Canvas (lazy so initial paint is instant) */}
-      <Suspense fallback={null}>
-        <Background3DScene />
-      </Suspense>
+      {/* Animated Catchy 3D Background Canvas (lazy & isolated so initial paint never blocks or crashes) */}
+      <BackgroundErrorBoundary>
+        <Suspense fallback={null}>
+          <Background3DScene />
+        </Suspense>
+      </BackgroundErrorBoundary>
 
-      {/* Subtle light visible signature watermark word behind the site */}
+      {/* Light smaller cursive signature watermark word behind the site */}
       <div
         aria-hidden="true"
         className="jiech-bg-watermark fixed inset-0 z-[1] flex items-center justify-center px-6 overflow-hidden pointer-events-none select-none"
       >
-        <span className="text-[clamp(2.75rem,8.5vw,6.25rem)] font-extrabold leading-none tracking-[0.16em] text-[#9A4319]/[0.055] whitespace-nowrap max-w-full text-center">
+        <span className="jiech-watermark-3d text-[clamp(2.5rem,6.5vw,5rem)] font-normal leading-none tracking-[0.06em] whitespace-nowrap max-w-full text-center">
           jiech
         </span>
       </div>

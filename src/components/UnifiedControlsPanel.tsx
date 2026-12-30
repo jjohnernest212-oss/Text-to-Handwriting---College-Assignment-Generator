@@ -32,7 +32,12 @@ import {
   PaperEffect,
 } from '../types';
 import { calculateAssignmentStats, autoSplitLongText } from '../utils/paginationUtils';
-import { PAPER_DEFINITIONS, PAPER_DEFINITIONS_MAP } from '../utils/paperStyles';
+import {
+  PAPER_DEFINITIONS,
+  PAPER_DEFINITIONS_MAP,
+  PAPER_TEXTURE_OPTIONS,
+  normalizePaperTexture,
+} from '../utils/paperStyles';
 import AdBannerSlot from './AdBannerSlot';
 
 interface UnifiedControlsPanelProps {
@@ -843,15 +848,25 @@ export default function UnifiedControlsPanel({
                 onChange={(e) => {
                   const newType = e.target.value as PaperType;
                   const def = PAPER_DEFINITIONS_MAP[newType];
+                  const autoTexture =
+                    newType === 'vintage' || newType === 'parchment'
+                      ? 'vintage-parchment'
+                      : newType === 'kraft-recycled'
+                      ? 'kraft-paper'
+                      : undefined;
                   if (def) {
                     onUpdateSettings({
                       paperType: newType,
                       marginLineColor: def.marginColor,
                       lineHeight: def.recommendedLineHeight,
                       topMargin: def.recommendedTopMargin,
+                      ...(autoTexture ? { paperTexture: autoTexture } : {}),
                     });
                   } else {
-                    onUpdateSettings({ paperType: newType });
+                    onUpdateSettings({
+                      paperType: newType,
+                      ...(autoTexture ? { paperTexture: autoTexture } : {}),
+                    });
                   }
                 }}
                 className={`flex-1 min-h-[44px] px-3 py-2 rounded-xl border text-sm font-medium cursor-pointer transition-colors ${inputSurfaceClass}`}
@@ -906,6 +921,103 @@ export default function UnifiedControlsPanel({
                     />
                   )}
                 </button>
+              )}
+            </div>
+
+            {/* Paper Background Texture Toggle */}
+            <div className="mt-3 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className={`text-xs font-semibold ${isLight ? 'text-[#1E1B18]' : 'text-slate-200'}`}>
+                  Paper Background Texture
+                </span>
+                <span className={`text-[11px] font-medium ${isLight ? 'text-[#6E655A]' : 'text-slate-400'}`}>
+                  {
+                    PAPER_TEXTURE_OPTIONS.find(
+                      (t) => t.id === normalizePaperTexture(settings.paperTexture)
+                    )?.label
+                  }
+                </span>
+              </div>
+
+              <div
+                role="radiogroup"
+                aria-label="Paper background texture"
+                className="grid grid-cols-3 gap-2"
+              >
+                {PAPER_TEXTURE_OPTIONS.map((option) => {
+                  const active = normalizePaperTexture(settings.paperTexture) === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => onUpdateSettings({ paperTexture: option.id })}
+                      title={option.description}
+                      className={`cursor-pointer p-2 rounded-xl border flex flex-col items-center gap-1.5 transition-all text-center ${
+                        active
+                          ? isLight
+                            ? 'bg-[#F6EBE0] border-[#9A4319] ring-1 ring-[#9A4319] text-[#1E1B18] shadow-xs'
+                            : 'bg-sky-500/20 border-sky-400 ring-1 ring-sky-400 text-white shadow-xs'
+                          : isLight
+                          ? 'bg-[#FAF4E8] hover:bg-[#F3E9D6] border-[#D7CCB5] text-[#4A433A]'
+                          : 'bg-[#070D1A] hover:bg-[#121D35] border-sky-300/20 text-slate-300'
+                      }`}
+                    >
+                      <span
+                        className={`w-full h-7 rounded-lg border relative overflow-hidden ${
+                          active
+                            ? isLight
+                              ? 'border-[#9A4319]/40'
+                              : 'border-sky-300/50'
+                            : 'border-black/15'
+                        }`}
+                        style={option.swatchStyle}
+                      >
+                        <span
+                          className="absolute inset-x-1.5 top-2 h-px opacity-45"
+                          style={{
+                            backgroundColor:
+                              option.id === 'kraft-paper'
+                                ? '#5c3e22'
+                                : option.id === 'vintage-parchment'
+                                ? '#8a663a'
+                                : '#93c5fd',
+                          }}
+                        />
+                        <span
+                          className="absolute inset-x-1.5 top-4 h-px opacity-45"
+                          style={{
+                            backgroundColor:
+                              option.id === 'kraft-paper'
+                                ? '#5c3e22'
+                                : option.id === 'vintage-parchment'
+                                ? '#8a663a'
+                                : '#93c5fd',
+                          }}
+                        />
+                        {active && (
+                          <span
+                            className={`absolute top-1 right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center ${
+                              isLight ? 'bg-[#9A4319] text-white' : 'bg-sky-400 text-slate-950'
+                            }`}
+                          >
+                            <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-[11px] font-semibold leading-tight">
+                        {option.shortLabel}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {settings.paperType === 'dark-aesthetic' && (
+                <p className={`text-[11px] ${isLight ? 'text-[#6E655A]' : 'text-slate-400'}`}>
+                  Switch off the dark chalkboard template to see light paper textures.
+                </p>
               )}
             </div>
           </div>

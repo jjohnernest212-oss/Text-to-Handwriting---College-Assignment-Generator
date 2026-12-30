@@ -29,7 +29,11 @@ function mulberry32(a: number) {
   };
 }
 
-import { PAPER_DEFINITIONS_MAP } from './paperStyles';
+import {
+  PAPER_DEFINITIONS_MAP,
+  normalizePaperTexture,
+  resolvePaperBaseColor,
+} from './paperStyles';
 
 const PAPER_COLORS: Record<PaperType, string> = Object.keys(PAPER_DEFINITIONS_MAP).reduce(
   (acc, key) => {
@@ -105,30 +109,127 @@ export async function renderPageDirectToCanvas({
   // Scale for high-resolution 300 DPI rendering
   ctx.scale(scale, scale);
 
-  // 1. Fill base paper background color
-  const bgColor = PAPER_COLORS[settings.paperType] || '#fafaf9';
+  // 1. Fill base paper background color (respects paperTexture toggle)
+  const activeTexture = normalizePaperTexture(settings.paperTexture);
+  const rawBgColor = PAPER_COLORS[settings.paperType] || '#fafaf9';
+  const bgColor = resolvePaperBaseColor(settings.paperType, rawBgColor, activeTexture);
   ctx.fillStyle = bgColor;
   ctx.fillRect(0, 0, width, height);
 
-  // 2. Subtle realistic vintage/parchment/kraft paper vignette & grain shading
-  if (['vintage', 'parchment', 'leather-diary', 'kraft-recycled'].includes(settings.paperType)) {
-    const vignette = ctx.createRadialGradient(
-      width / 2,
-      height / 2,
-      width * 0.25,
-      width / 2,
-      height / 2,
-      width * 0.8
-    );
-    vignette.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
-    vignette.addColorStop(1, 'rgba(120, 80, 40, 0.08)');
-    ctx.fillStyle = vignette;
-    ctx.fillRect(0, 0, width, height);
+  // 2. Deterministic realistic surface grain & vignette for Aged Vintage Parchment / Recycled Kraft Paper
+  if (settings.paperType !== 'dark-aesthetic' && activeTexture !== 'clean-white') {
+    const texPrng = mulberry32((settings.inkBlotSeed || 42) * 7919 + pageIndex * 101);
+
+    if (activeTexture === 'vintage-parchment') {
+      // Soft foxed age mottling
+      for (let i = 0; i < 6; i++) {
+        const cx = texPrng() * width;
+        const cy = texPrng() * height;
+        const r = 130 + texPrng() * 210;
+        const spot = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+        spot.addColorStop(0, i % 2 === 0 ? 'rgba(255, 250, 232, 0.24)' : 'rgba(164, 118, 58, 0.11)');
+        spot.addColorStop(1, 'rgba(164, 118, 58, 0)');
+        ctx.fillStyle = spot;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // Fine warm parchment grain speckles
+      for (let i = 0; i < 2200; i++) {
+        const gx = texPrng() * width;
+        const gy = texPrng() * height;
+        const alpha = 0.025 + texPrng() * 0.055;
+        ctx.fillStyle = texPrng() > 0.3 ? `rgba(138, 96, 46, ${alpha})` : `rgba(255, 250, 235, ${alpha * 1.4})`;
+        ctx.fillRect(gx, gy, 1 + texPrng() * 1.2, 1 + texPrng() * 1.2);
+      }
+
+      // Aged edge vignette
+      const vignette = ctx.createRadialGradient(
+        width / 2,
+        height / 2,
+        width * 0.28,
+        width / 2,
+        height / 2,
+        width * 0.85
+      );
+      vignette.addColorStop(0, 'rgba(255, 250, 235, 0.1)');
+      vignette.addColorStop(1, 'rgba(122, 82, 34, 0.24)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, width, height);
+    } else if (activeTexture === 'kraft-paper') {
+      // Subtle horizontal cardboard / wood-pulp striations
+      ctx.strokeStyle = 'rgba(102, 66, 30, 0.045)';
+      ctx.lineWidth = 1;
+      for (let y = 0; y < height; y += 6 + Math.floor(texPrng() * 6)) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y + (texPrng() - 0.5) * 4);
+        ctx.stroke();
+      }
+
+      // Recycled kraft wood fibers
+      for (let i = 0; i < 180; i++) {
+        const fx = texPrng() * width;
+        const fy = texPrng() * height;
+        const len = 8 + texPrng() * 20;
+        const ang = (texPrng() - 0.5) * 0.25;
+        ctx.strokeStyle =
+          texPrng() > 0.35
+            ? `rgba(82, 50, 22, ${0.12 + texPrng() * 0.14})`
+            : `rgba(255, 242, 220, ${0.18 + texPrng() * 0.18})`;
+        ctx.lineWidth = 0.6 + texPrng() * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx + Math.cos(ang) * len, fy + Math.sin(ang) * len);
+        ctx.stroke();
+      }
+
+      // Organic recycled pulp flecks
+      for (let i = 0; i < 2800; i++) {
+        const px = texPrng() * width;
+        const py = texPrng() * height;
+        const size = 0.8 + texPrng() * 1.4;
+        const r = texPrng();
+        if (r < 0.55) {
+          ctx.fillStyle = `rgba(74, 46, 20, ${0.06 + texPrng() * 0.12})`;
+        } else if (r < 0.85) {
+          ctx.fillStyle = `rgba(122, 80, 42, ${0.05 + texPrng() * 0.08})`;
+        } else {
+          ctx.fillStyle = `rgba(255, 244, 224, ${0.12 + texPrng() * 0.14})`;
+        }
+        ctx.fillRect(px, py, size, size);
+      }
+
+      // Matte brown edge vignette
+      const vignette = ctx.createRadialGradient(
+        width / 2,
+        height / 2,
+        width * 0.25,
+        width / 2,
+        height / 2,
+        width * 0.85
+      );
+      vignette.addColorStop(0, 'rgba(255, 240, 214, 0.08)');
+      vignette.addColorStop(1, 'rgba(84, 52, 22, 0.25)');
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, width, height);
+    }
   }
 
-  // 3. Ruled notebook lines
+  // 3. Ruled notebook lines (harmonize line color with selected paper texture)
+  const texturedLineColor =
+    settings.paperType === 'dark-aesthetic'
+      ? null
+      : activeTexture === 'kraft-paper'
+      ? 'rgba(92, 62, 34, 0.34)'
+      : activeTexture === 'vintage-parchment'
+      ? 'rgba(138, 102, 58, 0.34)'
+      : ['vintage', 'parchment', 'kraft-recycled'].includes(settings.paperType)
+      ? '#cbd5e1'
+      : null;
+
   if (settings.paperType !== 'plain') {
-    const lineStroke = PAPER_LINE_COLORS[settings.paperType] || '#93c5fd';
+    const rawLineStroke = PAPER_LINE_COLORS[settings.paperType] || '#93c5fd';
+    const lineStroke = rawLineStroke === 'transparent' ? 'transparent' : texturedLineColor || rawLineStroke;
     if (lineStroke !== 'transparent') {
       ctx.strokeStyle = lineStroke;
       ctx.lineWidth = 1;
@@ -143,7 +244,12 @@ export async function renderPageDirectToCanvas({
     // French Seyes auxiliary ruling
     if (settings.paperType === 'french-seyes') {
       const subLineH = Math.round(settings.lineHeight / 4);
-      ctx.strokeStyle = '#e0e7ff';
+      ctx.strokeStyle =
+        activeTexture === 'kraft-paper'
+          ? 'rgba(92, 62, 34, 0.16)'
+          : activeTexture === 'vintage-parchment'
+          ? 'rgba(138, 102, 58, 0.18)'
+          : '#e0e7ff';
       ctx.lineWidth = 0.75;
       for (let y = settings.topMargin; y <= height - settings.bottomMargin; y += subLineH) {
         if ((y - settings.topMargin) % settings.lineHeight !== 0) {
@@ -164,7 +270,7 @@ export async function renderPageDirectToCanvas({
 
     // Engineering grid vertical lines
     if (settings.paperType === 'grid') {
-      ctx.strokeStyle = '#e2e8f0';
+      ctx.strokeStyle = texturedLineColor || '#e2e8f0';
       ctx.lineWidth = 1;
       for (let x = 0; x <= width; x += 20) {
         ctx.beginPath();
@@ -176,7 +282,7 @@ export async function renderPageDirectToCanvas({
 
     // Korean Aesthetic 24px Grid
     if (settings.paperType === 'korean-grid') {
-      ctx.strokeStyle = '#e5e7eb';
+      ctx.strokeStyle = texturedLineColor || '#e5e7eb';
       ctx.lineWidth = 0.8;
       for (let x = 0; x <= width; x += 24) {
         ctx.beginPath();

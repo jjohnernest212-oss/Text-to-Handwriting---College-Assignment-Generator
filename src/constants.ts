@@ -197,6 +197,7 @@ export const DEFAULT_PAGE_SETTINGS: PageSettings = {
   inkBlotSeed: 42,
   inkBleed: false,
   inkBleedIntensity: 2,
+  paperTexture: 'clean-white',
 };
 
 export const DEFAULT_STUDENT_HEADER = {

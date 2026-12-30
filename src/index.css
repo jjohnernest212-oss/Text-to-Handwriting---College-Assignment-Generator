@@ -148,18 +148,73 @@ button:hover .logo-3d-anime {
   }
 }
 
-/* Light visible signature watermark word behind pages and footer */
+/* Light cursive 3D signature watermark behind pages and footer */
 .jiech-bg-watermark {
-  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
-  letter-spacing: 0.16em;
-  color: rgba(154, 67, 25, 0.055);
+  font-family: 'Sacramento', 'Caveat', 'Marck Script', cursive;
+  letter-spacing: 0.06em;
+  color: rgba(154, 67, 25, 0.065);
   text-transform: lowercase;
   user-select: none;
   pointer-events: none;
 }
 
+.jiech-watermark-3d {
+  color: rgba(164, 74, 28, 0.075);
+  transform: perspective(700px) rotateX(6deg);
+  text-shadow:
+    0 1px 0 rgba(255, 253, 248, 0.5),
+    0 2px 6px rgba(56, 32, 12, 0.06);
+}
+
 .jiech-signature-script {
   font-family: 'Sacramento', 'Caveat', 'Marck Script', cursive;
+}
+
+/* Light, smaller, lifted cursive 3D signature in footer */
+@keyframes jiechFloat3d {
+  0%, 100% {
+    transform: perspective(480px) rotateX(6deg) rotateY(-5deg) rotate(-3deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(480px) rotateX(4deg) rotateY(-2deg) rotate(-2deg) translateY(-1.5px);
+  }
+}
+
+.jiech-signature-plaque {
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.jiech-signature-plaque:hover {
+  transform: translateY(-1px);
+}
+
+.jiech-signature-3d {
+  font-family: 'Sacramento', 'Caveat', 'Marck Script', cursive;
+  font-weight: 400;
+  color: rgba(154, 67, 25, 0.78);
+  letter-spacing: 0.04em;
+  display: inline-block;
+  transform-style: preserve-3d;
+  animation: jiechFloat3d 4.8s ease-in-out infinite;
+  text-shadow:
+    0 -0.5px 0 rgba(255, 248, 238, 0.85),
+    0 1px 0 rgba(154, 67, 25, 0.28),
+    0 2px 0 rgba(120, 48, 16, 0.16),
+    0 4px 8px rgba(62, 30, 12, 0.16);
+}
+
+.jiech-signature-plaque:hover .jiech-signature-3d {
+  animation-play-state: paused;
+  color: rgba(154, 67, 25, 0.96);
+  transform: perspective(480px) rotateX(2deg) rotateY(2deg) rotate(-2deg) translateY(-1px) scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jiech-signature-3d {
+    animation: none;
+    transform: perspective(480px) rotateX(5deg) rotateY(-4deg) rotate(-3deg);
+  }
 }
 
 /* Expressive GitHub mascot motion states */

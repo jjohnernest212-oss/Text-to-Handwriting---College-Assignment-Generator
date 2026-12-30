@@ -11,6 +11,9 @@ export default defineConfig(() => {
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },
+    optimizeDeps: {
+      include: ['three', 'three/examples/jsm/environments/RoomEnvironment.js'],
+    },
     build: {
       rollupOptions: {
         output: {
